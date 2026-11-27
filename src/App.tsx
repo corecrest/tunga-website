@@ -51,7 +51,7 @@ function Header({ onPolicy }: { onPolicy: boolean }) {
   </header>
 }
 
-const heroScreens = [screens[0], screens[1], screens[4]]
+const heroScreens = [screens[0], screens[1], screens[4], screens[2]]
 
 function Hero() {
   const [active, setActive] = useState(0)

@@ -72,7 +72,7 @@ em {font-style:normal;color:var(--green)}
 }
 .hero-device[data-position="0"] {z-index:3;--device-x:-12%;--device-y:-2%;--device-tilt:-10deg;--device-scale:1}
 .hero-device[data-position="1"] {z-index:2;--device-x:49%;--device-y:-6%;--device-tilt:14deg;--device-scale:.84}
-.hero-device[data-position="2"] {z-index:1;--device-x:8%;--device-y:4%;--device-tilt:5deg;--device-scale:.75;opacity:0}
+.hero-device:not([data-position="0"], [data-position="1"]) {z-index:1;--device-x:8%;--device-y:4%;--device-tilt:5deg;--device-scale:.75;opacity:0}
 .phone {display:block;background:#202720;padding:6px;border-radius:clamp(17px,2vw,29px);overflow:hidden}
 .phone img {width:100%;aspect-ratio:1/2;border-radius:inherit;background:var(--paper)}
 .hero-device .phone {box-shadow:12px 20px 28px #17331f48}
