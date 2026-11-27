@@ -1,0 +1,38 @@
+services:
+  website:
+    image: tunga-website:local
+    build:
+      context: .
+      args:
+        VITE_SITE_URL: ${VITE_SITE_URL:-}
+        VITE_ANDROID_DOWNLOAD_URL: ${VITE_ANDROID_DOWNLOAD_URL:-}
+        VITE_ANDROID_DOWNLOAD_LABEL: ${VITE_ANDROID_DOWNLOAD_LABEL:-}
+        VITE_SUPPORT_URL: ${VITE_SUPPORT_URL:-}
+    ports:
+      - "127.0.0.1:${TUNGA_PORT:-8080}:8080"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    pids_limit: 32
+    mem_limit: 128m
+  beta:
+    image: tunga-beta:local
+    build:
+      context: .
+      target: beta
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - beta-signups:/data
+    pids_limit: 32
+    mem_limit: 128m
+
+volumes:
+  beta-signups:

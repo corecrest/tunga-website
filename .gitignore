@@ -1,0 +1,4 @@
+node_modules/
+dist/
+*.local
+beta-signups.json
