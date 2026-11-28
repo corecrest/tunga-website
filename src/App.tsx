@@ -80,7 +80,20 @@ function Hero() {
         })}
       </div>
       <div className="hero-picker" role="group" aria-label="Choose an example screen">
-        {heroScreens.map((screen, index) => <button type="button" key={screen.id} aria-pressed={index === active} aria-controls="hero-devices" onClick={() => setActive(index)}>{screen.name}</button>)}
+        {heroScreens.map((screen, index) => (
+          <button
+            type="button"
+            key={screen.id}
+            aria-pressed={index === active}
+            aria-controls="hero-devices"
+            onPointerEnter={event => {
+              if (event.pointerType === 'mouse') setActive(index)
+            }}
+            onClick={() => setActive(index)}
+          >
+            {screen.name}
+          </button>
+        ))}
       </div>
     </div>
   </section>
