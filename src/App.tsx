@@ -258,13 +258,14 @@ function BetaSignup() {
   async function register(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (status === 'sending' || status === 'success') return
-    const email = new FormData(event.currentTarget).get('email')
+    const body = new URLSearchParams()
+    new FormData(event.currentTarget).forEach((value, name) => body.append(name, String(value)))
     setStatus('sending')
     try {
-      const response = await fetch('/api/beta-signups', {
+      const response = await fetch('/', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString(),
       })
       setStatus(response.ok ? 'success' : 'error')
     } catch {
@@ -278,7 +279,9 @@ function BetaSignup() {
         <h2 id="beta-title">Try tunga early.</h2>
         <p>The tunga beta is only available on Android for now. Sign up to hear when you can try it.</p>
       </div>
-      <form onSubmit={register} className="beta-form" aria-describedby="beta-email-use">
+      <form name="beta-signups" method="POST" data-netlify="true" netlify-honeypot="bot-field" onSubmit={register} className="beta-form" aria-describedby="beta-email-use">
+        <input type="hidden" name="form-name" value="beta-signups" />
+        <p hidden><label>Leave this field empty <input name="bot-field" autoComplete="off" tabIndex={-1} /></label></p>
         <label htmlFor="beta-email">Email address</label>
         <input id="beta-email" name="email" type="email" autoComplete="email" maxLength={254} required disabled={status === 'success'} />
         <p id="beta-email-use">We’ll use your email to contact you about the tunga Android beta.</p>

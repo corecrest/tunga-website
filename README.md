@@ -33,11 +33,19 @@ The final image serves only the compiled site through unprivileged NGINX. Compos
 
 The build prerenders the policy at `dist/privacy-policy/index.html`, and the container serves it at `/privacy-policy`.
 
-The production site is https://tunga.corecrest.tech. Route that hostname to the deployed container. Use https://tunga.corecrest.tech/privacy-policy in the APK and Google Play Console.
+The production site is https://tunga.corecrest.tech and is hosted on Netlify. Use https://tunga.corecrest.tech/privacy-policy in the APK and Google Play Console.
 
 ## Android beta signups
 
-Docker Compose runs the signup API alongside the website. The API stores email addresses and signup times in the `beta-signups` SQLite volume. Rebuilding the containers preserves signups. The site records registrations and leaves sending invitations to the operator.
+The signup form uses Netlify Forms. Netlify detects the `beta-signups` form in the prerendered `dist/index.html` during deployment. Submissions send URL-encoded form data to `/`, including the hidden `form-name` field and an empty spam honeypot. The page shows its existing success or retry message without navigating away.
+
+For Netlify, use `npm run build` as the build command and `dist` as the publish directory. Form detection must be enabled before deploying this change. After deployment, check that `beta-signups` appears under **Forms** in Netlify, submit a test signup, and confirm it appears there. Invitations are sent separately by the operator.
+
+Netlify processes submissions on its hosted deploys; `npm run dev`, `npm run preview`, and the standalone Docker site do not provide Netlify Forms handling.
+
+### Legacy Docker signup storage
+
+Docker Compose still includes the previous signup API for existing installations and stored signups. The website no longer posts to this API. The API stores email addresses and signup times in the `beta-signups` SQLite volume. Rebuilding the containers preserves signups. The site records registrations and leaves sending invitations to the operator.
 
 To export the list as JSON from the host, run:
 
