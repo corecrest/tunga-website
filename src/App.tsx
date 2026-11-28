@@ -128,7 +128,12 @@ function Gallery() {
   const [active, setActive] = useState(0)
   const track = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLDialogElement>(null)
-  const [expanded, setExpanded] = useState<Screen | null>(null)
+  const [expandedIndex, setExpandedIndex] = useState<number | null>(null)
+  const expanded = expandedIndex === null ? null : screens[expandedIndex]
+
+  function stepExpanded(direction: -1 | 1) {
+    setExpandedIndex(index => index === null ? null : (index + direction + screens.length) % screens.length)
+  }
 
   function move(index: number, behavior: ScrollBehavior = 'auto') {
     const rail = track.current
@@ -187,9 +192,9 @@ function Gallery() {
       event.preventDefault()
       move(Math.max(0, Math.min(screens.length - 1, offsets[event.key])))
     }}>
-      {screens.map(screen => <figure className="gallery-card" key={screen.id}>
+      {screens.map((screen, index) => <figure className="gallery-card" key={screen.id}>
         <button className="gallery-image" type="button" aria-label={`Enlarge ${screen.name} example screen`} onClick={() => {
-          setExpanded(screen)
+          setExpandedIndex(index)
           frame.current?.showModal()
         }}>
           <Phone screen={screen} /><span className="enlarge" aria-hidden="true"><Icon name="diagonal" /></span>
@@ -197,12 +202,32 @@ function Gallery() {
         <figcaption><strong>{screen.name}</strong><p>{screen.caption}</p></figcaption>
       </figure>)}
     </div>
-    <dialog className="screen-dialog" ref={frame} aria-labelledby="dialog-title" onClose={() => setExpanded(null)} onClick={event => {
-      if (event.target === event.currentTarget) frame.current?.close()
-    }}>
+    <dialog
+      className="screen-dialog"
+      ref={frame}
+      aria-labelledby="dialog-title"
+      onClose={() => setExpandedIndex(null)}
+      onClick={event => {
+        if (event.target === event.currentTarget) frame.current?.close()
+      }}
+      onKeyDown={event => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+        event.preventDefault()
+        stepExpanded(event.key === 'ArrowLeft' ? -1 : 1)
+      }}
+    >
       <div className="dialog-content">
-        <div className="dialog-header"><h3 id="dialog-title">{expanded?.name}</h3><button type="button" onClick={() => frame.current?.close()}>Close</button></div>
+        <div className="dialog-header">
+          <h3 id="dialog-title" aria-live="polite">{expanded?.name}</h3>
+          <button type="button" onClick={() => frame.current?.close()}>Close</button>
+        </div>
         {expanded && <><Phone screen={expanded} /><p>{expanded.caption}</p></>}
+        <div className="gallery-controls" role="group" aria-label="Enlarged screenshot navigation">
+          <button type="button" aria-label="Previous screenshot" onClick={() => stepExpanded(-1)}><Icon name="back" /></button>
+          <span>{expandedIndex === null ? '' : `${expandedIndex + 1} / ${screens.length}`}</span>
+          <button type="button" aria-label="Next screenshot" onClick={() => stepExpanded(1)}><Icon /></button>
+        </div>
       </div>
     </dialog>
   </section>

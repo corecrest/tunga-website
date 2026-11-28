@@ -176,8 +176,9 @@ em {font-style:normal;color:var(--green)}
 .dialog-content {padding:16px;display:grid;gap:12px;justify-items:center}
 .dialog-header {width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px}
 .dialog-header button {min-height:44px;background:var(--sage);border:0;border-radius:8px;padding-inline:15px}
-.dialog-content .phone {width:min(100%,calc((92dvh - 130px)/2),300px)}
+.dialog-content .phone {width:min(100%,calc((92dvh - 195px)/2),300px)}
 .dialog-content p {text-align:center;font-size:.9rem}
+.dialog-content .gallery-controls span {min-width:4.5ch;padding:0;text-align:center}
 body:has(dialog[open]) {overflow:hidden}
 .privacy-section {background:var(--sage);padding-block:clamp(55px,8vw,110px)}
 .privacy-grid {display:grid;grid-template-columns:1.05fr .75fr;gap:clamp(24px,8vw,110px);align-items:end}
