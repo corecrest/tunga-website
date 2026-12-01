@@ -1,19 +1,20 @@
-// Makes the beta page's delivery images from the original screenshots and
-// renders its social preview. Run with `npm run beta:assets` after changing a
-// screenshot or scripts/og/beta-social.html. The PNG sources stay in screenshots/.
+// Makes the site's screenshot images and the beta page's social preview.
+// Each screenshot in screenshots/ becomes 360, 540 and 720 px WebP files in
+// public/screens/, used through screenImage() in src/ui.tsx. Run with
+// `npm run assets` after changing a screenshot or scripts/og/beta-social.html.
 import { mkdir, writeFile } from 'node:fs/promises'
 import { launch } from './chrome.mjs'
 import { serve } from './serve.mjs'
 
-const screens = ['home', 'accounts', 'activity', 'insights', 'pay', 'beneficiaries', 'planned-payments', 'budgets', 'to-spend', 'goals', 'loans', 'transaction']
-const widths = [720, 540]
+const screens = ['home', 'accounts', 'activity', 'insights', 'pay', 'beneficiaries', 'planned-payments', 'planned-month', 'budgets', 'to-spend', 'goals', 'loans', 'transaction']
+const widths = [360, 540, 720]
 
 const server = await serve(new URL('..', import.meta.url).pathname)
 const chrome = await launch()
 try {
   const page = await chrome.newPage({ width: 1200, height: 630 })
   await page.goto(`${server.url}/scripts/og/beta-social.html`)
-  await mkdir(new URL('../public/screens/beta/', import.meta.url), { recursive: true })
+  await mkdir(new URL('../public/screens/', import.meta.url), { recursive: true })
 
   for (const id of screens) for (const width of widths) {
     const data = await page.evaluate(`(async () => {
@@ -29,8 +30,8 @@ try {
       return canvas.toDataURL('image/webp', 0.86).split(',')[1]
     })()`)
     const bytes = Buffer.from(data, 'base64')
-    const name = width === 720 ? `${id}.webp` : `${id}-${width}.webp`
-    await writeFile(new URL(`../public/screens/beta/${name}`, import.meta.url), bytes)
+    const name = `${id}-${width}.webp`
+    await writeFile(new URL(`../public/screens/${name}`, import.meta.url), bytes)
     console.log(`${name} ${(bytes.length / 1024).toFixed(0)} KB`)
   }
 

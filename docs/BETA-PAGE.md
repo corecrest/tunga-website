@@ -16,7 +16,7 @@ Campaign line: **Life is more than money.** Signature: **Made for money. Built f
 | Form | `src/BetaForm.tsx`, `src/enrollment.ts` | The visible form at `/beta/#join`, and `BetaFormDefinition`, a hidden static copy of its fields on the homepage for Netlify's form detection. The homepage `#beta` section shows a large button to `/beta/`. |
 | Shared UI | `src/ui.tsx` | `Icon`, `Wordmark` and `betaPath`, moved out of `App.tsx`. |
 | Build | `vite.config.mjs`, `scripts/build.mjs` | Two Vite inputs. The build prerenders `dist/beta/index.html` with `renderBeta()` from `src/entry-server.tsx`. |
-| Assets | `scripts/make-beta-assets.mjs` | `npm run beta:assets` writes 720 and 540 px WebP screenshots to `public/screens/beta/` and renders `public/beta-social.png` from `scripts/og/beta-social.html`. |
+| Assets | `scripts/make-assets.mjs` | `npm run assets` writes 360, 540 and 720 px WebP screenshots to `public/screens/` for both pages, used through `screenImage()` in `src/ui.tsx`, and renders `public/beta-social.png` from `scripts/og/beta-social.html`. |
 
 The homepage doesn't load the beta page's JavaScript or CSS. The beta page loads the shared React chunk (about 73 KB gzipped) and about 8 KB of its own.
 

@@ -12,7 +12,7 @@ npm test
 
 `npm test` builds the site, then runs the unit tests and the headless Chrome tests in `tests/`. The browser tests need Chrome or Chromium; set `CHROME_PATH` if it isn't found.
 
-The production build is in `dist/`. The website uses local app screenshots, wordmarks, and fonts. The original screenshots are in `screenshots/`.
+The production build is in `dist/`. The website uses local app screenshots, wordmarks, and fonts. The original screenshots are in `screenshots/`. Both pages show them as 360, 540 and 720 px WebP files from `public/screens/`, so each phone gets a size that suits its frame and the screen's density. After adding or changing a screenshot, or the beta share image template, run `npm run assets`.
 
 ## Fonts
 
@@ -42,7 +42,7 @@ The final image serves only the compiled site through unprivileged NGINX. Compos
 
 `/beta/` is the story-led enrollment page for the Android beta. It has its own HTML entry (`beta/index.html`) with absolute canonical and share URLs, and the build prerenders it to `dist/beta/index.html`. The homepage's **Join the beta** links point to it. The homepage `#beta` section keeps its anchor for existing links and now shows a large **Join the beta** button to `/beta/` instead of a form.
 
-Its screenshots are WebP copies of the PNGs in `screenshots/`. After changing a screenshot or the share image template, run `npm run beta:assets`. See [the beta page notes](docs/BETA-PAGE.md) for the architecture, screenshot inventory, motion storyboard and open items.
+See [the beta page notes](docs/BETA-PAGE.md) for the architecture, screenshot inventory, motion storyboard and open items.
 
 ## Android app privacy policy
 

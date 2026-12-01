@@ -18,3 +18,13 @@ export function Wordmark({ light = false }: { light?: boolean }) {
 }
 
 export const betaPath = '/beta/'
+
+const screenWidths = [360, 540, 720]
+
+/** A screenshot's WebP files, made from screenshots/ by `npm run assets`. */
+export function screenImage(id: string) {
+  return {
+    src: `/screens/${id}-720.webp`,
+    srcSet: screenWidths.map(width => `/screens/${id}-${width}.webp ${width}w`).join(', '),
+  }
+}

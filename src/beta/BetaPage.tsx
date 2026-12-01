@@ -1,14 +1,14 @@
 import { useEffect } from 'react'
 import BetaForm from '../BetaForm'
 import { privacyPolicyPath } from '../PrivacyPolicy'
-import { Icon, Wordmark } from '../ui'
+import { Icon, screenImage, Wordmark } from '../ui'
 import { available, balances, expectations, faqs, formatRwf, ledger, privacyPoints, shots, type ShotId } from './content'
 import { startBetaMotion } from './motion'
 import '../styles.css'
 import './beta.css'
 
 function Shot({ id, eager = false, decorative = false, sizes = '(max-width: 600px) 56vw, 300px' }: { id: ShotId; eager?: boolean; decorative?: boolean; sizes?: string }) {
-  return <img src={`/screens/beta/${id}.webp`} srcSet={`/screens/beta/${id}-540.webp 540w, /screens/beta/${id}.webp 720w`} sizes={sizes}
+  return <img {...screenImage(id)} sizes={sizes}
     alt={decorative ? '' : shots[id]} width="720" height="1440"
     loading={eager ? 'eager' : 'lazy'} decoding={eager ? 'sync' : 'async'} fetchPriority={eager ? 'high' : undefined} />
 }

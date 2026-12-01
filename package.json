@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "npm run build && node --test --test-concurrency=1 tests/*.test.mjs",
     "test:unit": "node --test tests/enrollment.test.mjs",
-    "beta:assets": "node scripts/make-beta-assets.mjs"
+    "assets": "node scripts/make-assets.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

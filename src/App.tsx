@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { features, moreFeatures, questions, screens, steps, type Screen } from './content'
 import { BetaFormDefinition } from './BetaForm'
 import PrivacyPolicy, { privacyPolicyPath } from './PrivacyPolicy'
-import { betaPath, Icon, Wordmark } from './ui'
+import { betaPath, Icon, screenImage, Wordmark } from './ui'
 import './styles.css'
 
 const nav = [['Features', '#features'], ['Screens', '#screens'], ['Privacy', '#privacy'], ['FAQ', '#faq'], ['Join the beta', betaPath]]
@@ -12,8 +12,8 @@ const download = import.meta.env.VITE_ANDROID_DOWNLOAD_URL
 const downloadLabel = import.meta.env.VITE_ANDROID_DOWNLOAD_LABEL || 'Get tunga for Android'
 const support = import.meta.env.VITE_SUPPORT_URL
 
-function Phone({ screen, hero = false, decorative = false }: { screen: Screen; hero?: boolean; decorative?: boolean }) {
-  return <span className="phone"><img src={`/screens/${screen.id}.png`} alt={decorative ? '' : screen.alt} width="1080" height="2160" loading={hero ? 'eager' : 'lazy'} fetchPriority={hero ? 'high' : undefined} /></span>
+function Phone({ screen, hero = false, eager = hero, decorative = false, sizes = '205px' }: { screen: Screen; hero?: boolean; eager?: boolean; decorative?: boolean; sizes?: string }) {
+  return <span className="phone"><img {...screenImage(screen.id)} sizes={sizes} alt={decorative ? '' : screen.alt} width="720" height="1440" loading={eager ? 'eager' : 'lazy'} fetchPriority={hero ? 'high' : undefined} /></span>
 }
 
 function Header({ onPolicy }: { onPolicy: boolean }) {
@@ -60,7 +60,7 @@ function Hero() {
         {heroScreens.map((screen, index) => {
           const position = (index - active + heroScreens.length) % heroScreens.length
           return <div className="hero-device" data-position={position} aria-hidden={position !== 0} key={screen.id}>
-            <Phone screen={screen} hero={index === 0} decorative={position !== 0} />
+            <Phone screen={screen} hero={index === 0} eager={index < 2} decorative={position !== 0} sizes="(max-width: 820px) 34vw, 245px" />
           </div>
         })}
       </div>
@@ -207,7 +207,7 @@ function Gallery() {
           <h3 id="dialog-title" aria-live="polite">{expanded?.name}</h3>
           <button type="button" onClick={() => frame.current?.close()}>Close</button>
         </div>
-        {expanded && <><Phone screen={expanded} /><p>{expanded.caption}</p></>}
+        {expanded && <><Phone screen={expanded} sizes="300px" /><p>{expanded.caption}</p></>}
         <div className="gallery-controls" role="group" aria-label="Enlarged screenshot navigation">
           <button type="button" aria-label="Previous screenshot" onClick={() => stepExpanded(-1)}><Icon name="back" /></button>
           <span>{expandedIndex === null ? '' : `${expandedIndex + 1} / ${screens.length}`}</span>
