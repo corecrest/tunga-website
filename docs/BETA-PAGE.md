@@ -155,4 +155,4 @@ Set `CHROME_PATH` if Chrome isn't at a standard path.
 - **Before launch:** submit one real signup on the deployed site and confirm it appears under Forms → `beta-signups` in Netlify.
 - **Beta distribution:** the Play Store plan (in the app repository) adds closed testers by email list. If that's the route, invitations need the address of each tester's Google account. The form doesn't ask for that yet, because the distribution channel isn't confirmed.
 - **Data handling:** the signup notice says Netlify processes and stores submissions and *may* record technical details such as the IP address, and that removal requests go to info@corecrest.tech. Confirm both with the operator, and decide on a retention period before stating one.
-- **Fonts:** `Inter-Variable.ttf` is 860 KB. A Latin WOFF2 subset would cut most of it on both pages. This was already the case before this page, and no font tooling is installed here.
+- **Fonts:** resolved. The site now loads versioned WOFF2 subsets (about 125 KB in total), preloaded and cached for a year; see the README.

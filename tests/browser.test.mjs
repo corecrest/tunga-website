@@ -233,6 +233,26 @@ describe('motion and responsive behaviour', () => {
 })
 
 describe('existing website', () => {
+  test('fonts are versioned WOFF2 files, preloaded, cacheable and loaded', async () => {
+    const headers = await readFile(new URL('../dist/_headers', import.meta.url), 'utf8')
+    assert.match(headers, /^\/assets\/\*\n\s+Cache-Control: public, max-age=31536000, immutable$/m)
+    const css = (await readFile(new URL('../dist/index.html', import.meta.url), 'utf8')).match(/href="(\/assets\/styles-[^"]+\.css)"/)[1]
+    const cssFonts = [...(await readFile(new URL(`../dist${css}`, import.meta.url), 'utf8')).matchAll(/url\((\/assets\/[^)]+\.woff2)\)/g)].map(match => match[1]).sort()
+    assert.equal(cssFonts.length, 2)
+    for (const path of ['/', '/beta/', '/privacy-policy/']) {
+      const page = await chrome.newPage()
+      const fontRequests = []
+      page.on('Network.requestWillBeSent', ({ request }) => { if (/\.(woff2|ttf)$/.test(request.url)) fontRequests.push(new URL(request.url).pathname) })
+      await page.call('Network.enable')
+      await page.goto(server.url + path)
+      const preloads = (await page.evaluate(`[...document.querySelectorAll('link[rel=preload][as=font]')].map(link => new URL(link.href).pathname)`)).sort()
+      assert.deepEqual(preloads, cssFonts, `${path} preloads the fonts its CSS uses`)
+      assert.deepEqual([...new Set(fontRequests)].sort(), cssFonts, `${path} downloads only the WOFF2 fonts`)
+      assert.equal(await page.evaluate(`document.fonts.check('400 16px Inter') && document.fonts.check('700 32px Space')`), true)
+      await page.close()
+    }
+  })
+
   test('homepage keeps its sections and points Join the beta to /beta/', async () => {
     const page = await chrome.newPage()
     await page.goto(`${server.url}/`)

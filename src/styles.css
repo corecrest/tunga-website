@@ -1,11 +1,16 @@
-@font-face{font-family:Inter;src:url('/fonts/Inter-Variable.ttf') format('truetype');font-weight:100 900;font-display:swap}
-@font-face{font-family:Space;src:url('/fonts/SpaceGrotesk-Variable.ttf') format('truetype');font-weight:300 700;font-display:swap}
+/* WOFF2 subsets of the variable fonts (scripts/subset-fonts.sh), bundled so
+   their URLs are versioned and cacheable. The fallback faces resize a local
+   sans-serif to each font's metrics, so the swap barely moves the text. */
+@font-face{font-family:Inter;src:url('./fonts/Inter-Variable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Space;src:url('./fonts/SpaceGrotesk-Variable.woff2') format('woff2');font-weight:300 700;font-display:swap}
+@font-face{font-family:"Inter Fallback";src:local('Arial'),local('Liberation Sans'),local('Roboto'),local('Helvetica');size-adjust:105.15%;ascent-override:92.13%;descent-override:22.94%;line-gap-override:0%}
+@font-face{font-family:"Space Fallback";src:local('Arial Bold'),local('Arial'),local('Liberation Sans'),local('Roboto'),local('Helvetica');size-adjust:103.73%;ascent-override:94.86%;descent-override:28.15%;line-gap-override:0%}
 :root {
   --paper:#f5f1e7; --ink:#18291e; --muted:#47554a; --green:#076d1c;
   --forest:#13291d; --lime:#dbf35b; --sage:#e4eddb; --line:#c8cbba;
   --cream:#faf8f3; --error:#a3261b; --ease:cubic-bezier(.23,1,.32,1); --fast:160ms;
   --gutter:clamp(16px,5vw,72px);
-  color:var(--ink); background:var(--paper); font: 400 16px/1.6 Inter, sans-serif;
+  color:var(--ink); background:var(--paper); font: 400 16px/1.6 Inter,"Inter Fallback",sans-serif;
 }
 *,*::before,*::after {box-sizing:border-box}
 body,h1,h2,h3,p,figure,ol {margin:0}
@@ -20,7 +25,7 @@ a {color:inherit;text-underline-offset:.22em}
 svg {width:24px;height:24px;flex:none}
 .wrap {width:min(100% - var(--gutter) * 2, 1280px);margin-inline:auto}
 section[id] {scroll-margin-top:24px}
-h1,h2,h3,strong {font-family:Space, sans-serif;line-height:1.03;font-weight:700}
+h1,h2,h3,strong {font-family:Space,"Space Fallback",sans-serif;line-height:1.03;font-weight:700}
 h1,h2 {letter-spacing:-.04em}
 h2 {font-size:clamp(2.55rem,6vw,5.15rem)}
 h3 {font-size:clamp(1.15rem,2vw,1.55rem);letter-spacing:-.025em}
@@ -78,7 +83,7 @@ em {font-style:normal;color:var(--green)}
 .hero-device .phone {box-shadow:12px 20px 28px #17331f48}
 .hero-note {
   position:absolute;z-index:4;top:2%;right:0;transform:rotate(7deg);background:var(--paper);
-  border:1px solid var(--ink);padding:5px 11px;font:700 clamp(.7rem,2.1cqw,.9rem)/1.4 Space,sans-serif;
+  border:1px solid var(--ink);padding:5px 11px;font:700 clamp(.7rem,2.1cqw,.9rem)/1.4 Space,"Space Fallback",sans-serif;
   box-shadow:2px 4px 0 #18291e;
 }
 .hero-note span {margin-inline:3px;color:var(--green)}
@@ -96,14 +101,14 @@ em {font-style:normal;color:var(--green)}
 .steps {list-style:none;display:grid;grid-template-columns:repeat(3,1fr);padding:0;border-block:1px solid var(--line)}
 .steps li {padding:24px 24px 26px 0}
 .steps li+li {border-left:1px solid var(--line);padding-left:24px}
-.steps span {font-family:Space,sans-serif;color:var(--green);display:inline-block;font-weight:700;font-size:clamp(1.6rem,3vw,2.8rem);line-height:1;margin-bottom:15px;letter-spacing:-.04em}
+.steps span {font-family:Space,"Space Fallback",sans-serif;color:var(--green);display:inline-block;font-weight:700;font-size:clamp(1.6rem,3vw,2.8rem);line-height:1;margin-bottom:15px;letter-spacing:-.04em}
 .steps p,.more-features p {margin-top:10px;font-size:.92rem;color:var(--muted)}
 .feature-section {background:var(--forest);color:var(--cream);padding-block:clamp(60px,9vw,125px)}
 .feature-section em {color:var(--lime)}
 .feature-grid {display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,72px);margin-top:clamp(26px,5vw,56px);align-items:start}
 .feature-list {border-top:1px solid #526858}
 .feature-item {border-bottom:1px solid #526858}
-.feature-item button {width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 6px 17px 0;background:none;border:0;text-align:left;font-family:Space,sans-serif;font-size:clamp(1.12rem,2.3vw,1.65rem);font-weight:650;line-height:1.2}
+.feature-item button {width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 6px 17px 0;background:none;border:0;text-align:left;font-family:Space,"Space Fallback",sans-serif;font-size:clamp(1.12rem,2.3vw,1.65rem);font-weight:650;line-height:1.2}
 .feature-item button[aria-expanded="true"] {color:var(--lime)}
 .feature-item p {max-width:49ch;padding:0 12px 19px 0;color:#e1eadf}
 .feature-preview {background:var(--lime);color:var(--ink);margin:6px 8px 6px 3px;position:relative;isolation:isolate;display:grid;justify-items:center;align-content:center;gap:12px;min-width:0;padding:22px}
@@ -125,7 +130,7 @@ em {font-style:normal;color:var(--green)}
   display:inline-flex;align-items:center;justify-content:space-between;gap:14px;
   width:min(15.25rem,100%);min-height:48px;padding:5px 6px 5px 15px;
   background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:100px;
-  font:700 1rem/1.25 Space,sans-serif;text-align:left;
+  font:700 1rem/1.25 Space,"Space Fallback",sans-serif;text-align:left;
   transition:background-color var(--fast) ease;
 }
 .screen-picker[data-popup-open] {background:var(--sage)}
@@ -151,7 +156,7 @@ em {font-style:normal;color:var(--green)}
 .screen-option {
   display:grid;grid-template-columns:minmax(0,1fr) 18px;align-items:center;gap:8px;
   min-height:44px;padding:6px 10px;border-radius:7px;cursor:pointer;
-  font:650 .96rem/1.25 Space,sans-serif;
+  font:650 .96rem/1.25 Space,"Space Fallback",sans-serif;
 }
 .screen-option[data-checked] {color:var(--green)}
 .screen-option[data-highlighted] {background:var(--lime);color:var(--forest)}
@@ -192,7 +197,7 @@ body:has(dialog[open]) {overflow:hidden}
 .faq-item button {
   width:100%;min-height:57px;padding:14px 3px 14px 0;display:flex;align-items:center;
   justify-content:space-between;gap:14px;background:none;border:0;text-align:left;
-  font:650 1rem/1.4 Inter,sans-serif;
+  font:650 1rem/1.4 Inter,"Inter Fallback",sans-serif;
 }
 .faq-item button span {width:16px;height:16px;position:relative;flex:none}
 .faq-item button span::before,.faq-item button span::after {content:"";background:currentColor;position:absolute;inset:7px 1px}
@@ -217,7 +222,7 @@ body:has(dialog[open]) {overflow:hidden}
 .beta-section {background:var(--sage);border-block:1px solid var(--ink);padding-block:clamp(48px,8vw,100px)}
 .beta-inner {display:grid;grid-template-columns:1fr minmax(0,28rem);gap:clamp(24px,6vw,80px);align-items:center}
 .beta-inner > div p {max-width:39ch;margin-top:15px;color:var(--muted)}
-.beta-cta {justify-self:end;min-height:clamp(72px,8vw,96px);padding:16px clamp(28px,3vw,40px) 16px clamp(32px,3.4vw,48px);gap:clamp(16px,2vw,28px);font:700 clamp(1.35rem,2.6vw,2.1rem)/1.1 Space,sans-serif;letter-spacing:-.025em}
+.beta-cta {justify-self:end;min-height:clamp(72px,8vw,96px);padding:16px clamp(28px,3vw,40px) 16px clamp(32px,3.4vw,48px);gap:clamp(16px,2vw,28px);font:700 clamp(1.35rem,2.6vw,2.1rem)/1.1 Space,"Space Fallback",sans-serif;letter-spacing:-.025em}
 .beta-cta svg {width:clamp(26px,2.6vw,36px);height:clamp(26px,2.6vw,36px)}
 .beta-form,.enroll-done {background:var(--paper);border:1px solid var(--ink);box-shadow:5px 6px 0 var(--forest);padding:clamp(15px,3vw,27px);display:grid;gap:9px;justify-items:start}
 .beta-form label {font-weight:700}

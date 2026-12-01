@@ -14,6 +14,12 @@ npm test
 
 The production build is in `dist/`. The website uses local app screenshots, wordmarks, and fonts. The original screenshots are in `screenshots/`.
 
+## Fonts
+
+The site uses Inter and Space Grotesk, both under the SIL Open Font License. The variable TTF sources are in `fonts/`. The site loads WOFF2 subsets of them from `src/fonts/` (Latin-1, punctuation, arrows and the euro sign), about 125 KB in total instead of about 1 MB. The CSS bundles them, so they get versioned file names under `/assets/`, and every page preloads both. `public/_headers` tells Netlify to cache `/assets/*` for a year; the NGINX container already does. Metric-matched fallback faces keep the layout steady while the fonts load.
+
+To rebuild the subsets after changing a font or needing more characters, install `fonttools` and `brotli` (`pip install fonttools brotli`) and run `scripts/subset-fonts.sh`.
+
 ## Launch configuration
 
 Copy `.env.example` to `.env.local` and set the confirmed public site URL, Android distribution destination and support URL. The default Android action label is **Get tunga for Android**. Use **Download Android APK** when linking to a verified APK release. Rebuild after updating these values.
