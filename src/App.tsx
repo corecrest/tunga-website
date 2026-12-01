@@ -43,8 +43,8 @@ function Hero() {
 
   return <section className="hero wrap" aria-labelledby="hero-title">
     <div className="hero-copy">
-      <h1 id="hero-title"><span>See where</span> <span>your money</span> <span>goes.</span></h1>
-      <p>Track MoMo and bank activity, plan what’s due, and see what you have left to spend. tunga brings your money together on Android.</p>
+      <h1 id="hero-title"><span>Pay from</span> <span>tunga.</span></h1>
+      <p>Keep track of where all your money goes. Yep, even when you pay another way.</p>
       <div className="hero-actions">
         {download && <a className="button" href={download}>{downloadLabel}<Icon name="diagonal" /></a>}
         <a className={download ? 'text-link' : 'button'} href="#how">See how it works <Icon name="down" /></a>
