@@ -1,31 +1,16 @@
 import { CSPProvider } from '@base-ui/react/csp-provider'
 import { Menu } from '@base-ui/react/menu'
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState } from 'react'
 import { features, moreFeatures, questions, screens, steps, type Screen } from './content'
+import { BetaFormDefinition } from './BetaForm'
 import PrivacyPolicy, { privacyPolicyPath } from './PrivacyPolicy'
+import { betaPath, Icon, Wordmark } from './ui'
 import './styles.css'
 
-const nav = [['Features', '#features'], ['Screens', '#screens'], ['Privacy', '#privacy'], ['FAQ', '#faq'], ['Join the beta', '#beta']]
+const nav = [['Features', '#features'], ['Screens', '#screens'], ['Privacy', '#privacy'], ['FAQ', '#faq'], ['Join the beta', betaPath]]
 const download = import.meta.env.VITE_ANDROID_DOWNLOAD_URL
 const downloadLabel = import.meta.env.VITE_ANDROID_DOWNLOAD_LABEL || 'Get tunga for Android'
 const support = import.meta.env.VITE_SUPPORT_URL
-
-function Icon({ name = 'arrow' }: { name?: 'arrow' | 'back' | 'down' | 'diagonal' | 'lock' | 'chevron' | 'check' }) {
-  const paths = {
-    arrow: 'M4 12h15m-6-6 6 6-6 6',
-    back: 'M20 12H5m6 6-6-6 6-6',
-    down: 'M12 4v15m-6-6 6 6 6-6',
-    diagonal: 'M5 19 19 5M7 5h12v12',
-    chevron: 'm6 9 6 6 6-6',
-    check: 'm5 12 4 4L19 6',
-    lock: 'M6 10h12a2 2 0 0 1 2 2v8H4v-8a2 2 0 0 1 2-2Zm2 0V7a4 4 0 0 1 8 0v3m-4 4v2',
-  }
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>
-}
-
-function Wordmark({ light = false }: { light?: boolean }) {
-  return <img className="wordmark" src={light ? '/brand/tunga-wordmark-light.svg' : '/brand/tunga-wordmark.svg'} alt="tunga" width="92" height="35" />
-}
 
 function Phone({ screen, hero = false, decorative = false }: { screen: Screen; hero?: boolean; decorative?: boolean }) {
   return <span className="phone"><img src={`/screens/${screen.id}.png`} alt={decorative ? '' : screen.alt} width="1080" height="2160" loading={hero ? 'eager' : 'lazy'} fetchPriority={hero ? 'high' : undefined} /></span>
@@ -44,7 +29,7 @@ function Header({ onPolicy }: { onPolicy: boolean }) {
       <a href={onPolicy ? '/' : '#top'} aria-label="tunga home" onClick={() => setOpen(false)}><Wordmark /></a>
       <button ref={toggle} className="menu-toggle" type="button" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'} <span className={open ? 'menu-mark open' : 'menu-mark'} aria-hidden="true" /></button>
       <nav id="main-nav" className={open ? 'nav is-open' : 'nav'} aria-label="Main navigation">
-        {nav.map(([name, href]) => <a href={onPolicy ? `/${href}` : href} key={href} onClick={() => setOpen(false)}>{name}</a>)}
+        {nav.map(([name, href]) => <a href={onPolicy && href.startsWith('#') ? `/${href}` : href} key={href} onClick={() => setOpen(false)}>{name}</a>)}
         {download && <a href={download} className="nav-download">{downloadLabel} <Icon name="diagonal" /></a>}
       </nav>
     </div>
@@ -253,44 +238,14 @@ function Faq() {
 }
 
 function BetaSignup() {
-  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
-
-  async function register(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (status === 'sending' || status === 'success') return
-    const body = new URLSearchParams()
-    new FormData(event.currentTarget).forEach((value, name) => body.append(name, String(value)))
-    setStatus('sending')
-    try {
-      const response = await fetch('/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: body.toString(),
-      })
-      setStatus(response.ok ? 'success' : 'error')
-    } catch {
-      setStatus('error')
-    }
-  }
-
   return <section className="beta-section" id="beta" aria-labelledby="beta-title">
     <div className="wrap beta-inner">
       <div>
         <h2 id="beta-title">Try tunga early.</h2>
         <p>The tunga beta is only available on Android for now. Sign up to hear when you can try it.</p>
       </div>
-      <form name="beta-signups" method="POST" data-netlify="true" netlify-honeypot="bot-field" onSubmit={register} className="beta-form" aria-describedby="beta-email-use">
-        <input type="hidden" name="form-name" value="beta-signups" />
-        <p hidden><label>Leave this field empty <input name="bot-field" autoComplete="off" tabIndex={-1} /></label></p>
-        <label htmlFor="beta-email">Email address</label>
-        <input id="beta-email" name="email" type="email" autoComplete="email" maxLength={254} required disabled={status === 'success'} />
-        <p id="beta-email-use">We’ll use your email to contact you about the tunga Android beta.</p>
-        <button className="button" type="submit" disabled={status === 'sending' || status === 'success'}>
-          {status === 'sending' ? 'Registering…' : status === 'success' ? 'Registered' : 'Register for the Android beta'}
-          <Icon name={status === 'success' ? 'check' : 'diagonal'} />
-        </button>
-        <p role="status">{status === 'success' ? 'You’re on the list. We’ll be in touch about the Android beta.' : status === 'error' ? 'We couldn’t save your signup. Please try again.' : ''}</p>
-      </form>
+      <a className="button beta-cta" href={betaPath}>Join the beta<Icon /></a>
+      <BetaFormDefinition />
     </div>
   </section>
 }
@@ -332,7 +287,7 @@ export default function App({ onPolicy = false }: { onPolicy?: boolean }) {
         <a href={privacyPolicyPath} aria-current={onPolicy ? 'page' : undefined}>Privacy policy</a>
         {support && <a href={support}>Support</a>}
         {download && <a href={download}>{downloadLabel}</a>}
-        <a href={onPolicy ? '/#beta' : '#beta'}>Join the beta</a>
+        <a href={betaPath}>Join the beta</a>
         <a href="#top">Back to top ↑</a>
       </div>
     </div></footer>

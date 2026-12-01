@@ -1,0 +1,260 @@
+// Browser tests against the production build in dist/ (run `npm run build` first,
+// or `npm test`). Form posts are intercepted in Chrome, so nothing reaches Netlify.
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { after, before, describe, test } from 'node:test'
+import { setTimeout as delay } from 'node:timers/promises'
+import { launch } from '../scripts/chrome.mjs'
+import { serve } from '../scripts/serve.mjs'
+import { encodeSubmission } from '../src/enrollment.ts'
+
+let chrome, server
+
+before(async () => {
+  server = await serve(new URL('../dist', import.meta.url).pathname)
+  chrome = await launch()
+})
+after(async () => {
+  await chrome?.close()
+  await server?.close()
+})
+
+/** Opens a page whose form posts are answered by the test. */
+async function openWithBackend(path, options = {}) {
+  const page = await chrome.newPage(options)
+  const backend = { mode: 200, hold: false, posts: [], held: [] }
+  await page.call('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] })
+  page.on('Fetch.requestPaused', ({ requestId, request }) => {
+    if (request.method !== 'POST') return page.call('Fetch.continueRequest', { requestId }).catch(() => {})
+    backend.posts.push(request.postData ?? '')
+    const respond = () => backend.mode === 'offline'
+      ? page.call('Fetch.failRequest', { requestId, errorReason: 'InternetDisconnected' })
+      : page.call('Fetch.fulfillRequest', { requestId, responseCode: backend.mode, body: '' })
+    backend.hold ? backend.held.push(respond) : respond()
+  })
+  await page.goto(server.url + path)
+  return { page, backend }
+}
+
+const text = selector => `document.querySelector(${JSON.stringify(selector)})?.textContent.trim()`
+
+async function fillAndSubmit(page, value) {
+  await page.evaluate(`(() => { const input = document.querySelector('#beta-email'); input.focus(); input.select() })()`)
+  await page.call('Input.insertText', { text: value })
+  await page.evaluate(`document.querySelector('.beta-form button[type=submit]').click()`)
+}
+
+describe('beta page', () => {
+  test('is prerendered with its content, form and metadata', async () => {
+    const html = await readFile(new URL('../dist/beta/index.html', import.meta.url), 'utf8')
+    assert.match(html, /<title>Join the tunga Beta — Made for Money\. Built for Life\.<\/title>/)
+    assert.match(html, /<link rel="canonical" href="https:\/\/tunga\.corecrest\.tech\/beta\/">/)
+    assert.match(html, /property="og:image" content="https:\/\/tunga\.corecrest\.tech\/beta-social\.png"/)
+    for (const copy of ['Life is more', 'It’s the 23rd of the month.', 'But can you afford to spend it?', 'Your money. Your business.', 'Your next chapter starts here.', 'How can I provide feedback?', 'Made for money. Built for life.'])
+      assert.ok(html.includes(copy), `prerendered HTML contains “${copy}”`)
+    const form = html.match(/<form [^>]*>/)?.[0] ?? ''
+    for (const attribute of ['name="beta-signups"', 'method="POST"', 'data-netlify="true"', 'netlify-honeypot="bot-field"']) assert.ok(form.includes(attribute), attribute)
+    assert.match(html, /name="form-name" value="beta-signups"/)
+  })
+
+  test('renders with sound structure and no errors', async () => {
+    const page = await chrome.newPage()
+    await page.goto(`${server.url}/beta/`)
+    const report = await page.evaluate(`(() => {
+      const headings = [...document.querySelectorAll('h1,h2,h3,h4')].map(h => Number(h.tagName[1]))
+      const skips = headings.filter((level, i) => i > 0 && level > headings[i - 1] + 1).length
+      const unnamed = [...document.querySelectorAll('a,button')].filter(el => !el.closest('[hidden],[inert]') && !(el.getAttribute('aria-label') || el.textContent.trim())).length
+      return {
+        lang: document.documentElement.lang, h1: document.querySelectorAll('h1').length, firstHeading: headings[0], skips, unnamed,
+        imagesWithoutAlt: [...document.images].filter(img => !img.hasAttribute('alt')).length,
+        landmarks: ['header', 'main', 'footer'].every(tag => document.querySelector(tag)),
+        label: document.querySelector('label[for=beta-email]')?.textContent,
+        ids: [...document.querySelectorAll('[id]')].map(el => el.id).filter((id, i, all) => all.indexOf(id) !== i),
+      }
+    })()`)
+    assert.deepEqual(report, { lang: 'en', h1: 1, firstHeading: 1, skips: 0, unnamed: 0, imagesWithoutAlt: 0, landmarks: true, label: 'Email address', ids: [] })
+    assert.deepEqual(page.errors, [])
+    await page.close()
+  })
+
+  test('links lead to real places', async () => {
+    const page = await chrome.newPage()
+    await page.goto(`${server.url}/beta/`)
+    const links = await page.evaluate(`[...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href'))`)
+    for (const href of new Set(links)) {
+      if (href.startsWith('#')) assert.ok(await page.evaluate(`!!document.getElementById(${JSON.stringify(href.slice(1))})`), `${href} exists`)
+      else if (href.startsWith('/')) assert.equal((await fetch(server.url + href)).status, 200, `${href} responds`)
+      else assert.match(href, /^mailto:info@corecrest\.tech$/)
+    }
+    assert.equal(await page.evaluate(`document.querySelector('.bx-hero .button').getAttribute('href')`), '#join')
+    assert.equal(await page.evaluate(`document.querySelector('.bx-hero .text-link').getAttribute('href')`), '#story')
+    await page.close()
+  })
+
+  test('first Tab reaches the skip link with a visible focus ring', async () => {
+    const page = await chrome.newPage()
+    await page.goto(`${server.url}/beta/`)
+    await page.call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
+    await page.call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
+    assert.equal(await page.evaluate(`document.activeElement.className`), 'skip')
+    assert.notEqual(await page.evaluate(`getComputedStyle(document.activeElement).outlineStyle`), 'none')
+    await page.close()
+  })
+})
+
+describe('enrollment form', () => {
+  test('shows validation errors without sending', async () => {
+    const { page, backend } = await openWithBackend('/beta/')
+    await page.evaluate(`document.querySelector('.beta-form button[type=submit]').click()`)
+    await page.waitFor(`!!document.querySelector('#beta-email-error')`)
+    assert.equal(await page.evaluate(text('#beta-email-error')), 'Enter your email address.')
+    assert.equal(await page.evaluate(`document.querySelector('#beta-email').getAttribute('aria-invalid')`), 'true')
+    assert.equal(await page.evaluate(`document.activeElement.id`), 'beta-email')
+    await fillAndSubmit(page, 'not-an-email')
+    await page.waitFor(`document.querySelector('#beta-email-error')?.textContent.includes('like name@example.com')`)
+    assert.equal(backend.posts.length, 0)
+    await page.close()
+  })
+
+  test('shows loading, sends once, and confirms only after the backend does', async () => {
+    const { page, backend } = await openWithBackend('/beta/')
+    backend.hold = true
+    await fillAndSubmit(page, '  New.Person@Example.com ')
+    await page.waitFor(`document.querySelector('.beta-form button[type=submit]').getAttribute('aria-disabled') === 'true'`)
+    assert.match(await page.evaluate(text('.beta-form button[type=submit]')), /Joining…/)
+    await page.evaluate(`document.querySelector('.beta-form button[type=submit]').click()`)
+    await delay(150)
+    assert.equal(backend.posts.length, 1, 'a second click does not send again')
+    assert.equal(await page.evaluate(`!!document.querySelector('.enroll-done')`), false, 'no success before the backend answers')
+
+    await backend.held.shift()()
+    await page.waitFor(`!!document.querySelector('.enroll-done')`)
+    assert.equal(await page.evaluate(text('.enroll-done h3')), 'You’re on the list.')
+    assert.equal(await page.evaluate(`document.activeElement.tagName`), 'H3')
+    const body = new URLSearchParams(backend.posts[0])
+    assert.equal(body.get('form-name'), 'beta-signups')
+    assert.equal(body.get('email'), 'new.person@example.com')
+    assert.equal(body.get('bot-field'), '')
+
+    // The same address again, from this browser, is recognised without a new submission.
+    await page.goto(`${server.url}/beta/`)
+    await fillAndSubmit(page, 'new.person@example.com')
+    await page.waitFor(`!!document.querySelector('.enroll-done')`)
+    assert.equal(await page.evaluate(text('.enroll-done h3')), 'You’re already on the list.')
+    assert.equal(backend.posts.length, 1)
+    await page.close()
+  })
+
+  for (const [mode, message] of [[500, 'Something went wrong on our side'], [429, 'Too many attempts'], ['offline', 'Check your connection']]) {
+    test(`explains a failure (${mode}) and keeps the email`, async () => {
+      const { page, backend } = await openWithBackend('/beta/')
+      backend.mode = mode
+      await fillAndSubmit(page, `failure-${mode}@example.com`)
+      await page.waitFor(`document.querySelector('.enroll-message')?.textContent.includes(${JSON.stringify(message)})`)
+      assert.equal(await page.evaluate(`document.querySelector('#beta-email').value`), `failure-${mode}@example.com`)
+      assert.equal(await page.evaluate(`!!document.querySelector('.enroll-done')`), false)
+      assert.equal(await page.evaluate(`document.querySelector('.beta-form button[type=submit]').hasAttribute('aria-disabled')`), false)
+      await page.close()
+    })
+  }
+
+  test('matches the Netlify form registered in the static HTML', async () => {
+    // What Netlify parses at deploy: every beta-signups form in the built pages.
+    const sent = [...new URLSearchParams(encodeSubmission('a@b.co')).keys()].sort()
+    for (const file of ['index.html', 'beta/index.html']) {
+      const html = await readFile(new URL(`../dist/${file}`, import.meta.url), 'utf8')
+      const forms = html.match(/<form [^>]*name="beta-signups"[^>]*>[\s\S]*?<\/form>/g) ?? []
+      assert.equal(forms.length, 1, `${file} has one beta-signups form`)
+      const [form] = forms
+      for (const attribute of ['data-netlify="true"', 'netlify-honeypot="bot-field"', 'method="POST"']) assert.ok(form.includes(attribute), `${file}: ${attribute}`)
+      assert.match(form, /name="form-name" value="beta-signups"/)
+      const fields = [...new Set([...form.matchAll(/<input [^>]*name="([^"]+)"/g)].map(match => match[1]))].sort()
+      assert.deepEqual(fields, sent, `${file} declares exactly the fields the script sends`)
+    }
+  })
+
+  test('posts to the site root, where the homepage registers the form', async () => {
+    const { page, backend } = await openWithBackend('/beta/')
+    const urls = []
+    page.on('Network.requestWillBeSent', ({ request }) => { if (request.method === 'POST') urls.push(new URL(request.url).pathname) })
+    await page.call('Network.enable')
+    await fillAndSubmit(page, 'root@example.com')
+    await page.waitFor(`!!document.querySelector('.enroll-done')`)
+    assert.deepEqual(urls, ['/'])
+    assert.equal(backend.posts.length, 1)
+    await page.close()
+  })
+})
+
+describe('motion and responsive behaviour', () => {
+  test('reduced motion shows every section at rest', async () => {
+    const page = await chrome.newPage({ reducedMotion: true })
+    await page.goto(`${server.url}/beta/`)
+    assert.equal(await page.evaluate(`document.querySelectorAll('[data-state=armed]').length`), 0)
+    assert.equal(await page.evaluate(text('[data-ledger-amount]')), '85,000')
+    await page.close()
+  })
+
+  test('armed sections reveal as they are reached, and the example adds up', async () => {
+    const page = await chrome.newPage()
+    await page.goto(`${server.url}/beta/`)
+    assert.ok(await page.evaluate(`document.querySelectorAll('[data-state=armed]').length`) > 5)
+    assert.equal(await page.evaluate(text('[data-ledger-amount]')), '350,000')
+    const height = await page.evaluate('document.documentElement.scrollHeight')
+    for (let y = 0; y < height; y += 400) {
+      await page.evaluate(`scrollTo(0, ${y})`)
+      await delay(40)
+    }
+    await page.waitFor(`document.querySelectorAll('[data-state=armed]').length === 0`)
+    await page.waitFor(`document.querySelector('[data-ledger-amount]').textContent === '85,000'`, 8000)
+    await page.close()
+  })
+
+  for (const width of [320, 360, 390, 768, 1024, 1440]) {
+    test(`has no horizontal overflow at ${width}px`, async () => {
+      const page = await chrome.newPage({ width, height: 860, mobile: width < 700 })
+      await page.goto(`${server.url}/beta/`)
+      assert.equal(await page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth'), 0)
+      await page.close()
+    })
+  }
+
+  test('the small-screen join bar appears after the hero and steps aside at the form', async () => {
+    const page = await chrome.newPage({ width: 390, height: 844, mobile: true })
+    await page.goto(`${server.url}/beta/`)
+    const dock = `document.querySelector('.bx-dock')`
+    await page.waitFor(`${dock}.dataset.visible === 'false' && ${dock}.inert`)
+    await page.evaluate(`document.getElementById('story').scrollIntoView({behavior:'instant'}); scrollBy(0, 900)`)
+    await page.waitFor(`${dock}.dataset.visible === 'true' && !${dock}.inert`)
+    await page.evaluate(`document.getElementById('join').scrollIntoView({behavior:'instant'})`)
+    await page.waitFor(`${dock}.dataset.visible === 'false'`)
+    await page.close()
+  })
+})
+
+describe('existing website', () => {
+  test('homepage keeps its sections and points Join the beta to /beta/', async () => {
+    const page = await chrome.newPage()
+    await page.goto(`${server.url}/`)
+    const result = await page.evaluate(`({
+      sections: ['how', 'features', 'screens', 'privacy', 'faq', 'beta'].every(id => document.getElementById(id)),
+      nav: [...document.querySelectorAll('#main-nav a')].find(a => a.textContent === 'Join the beta')?.getAttribute('href'),
+      button: document.querySelector('#beta a.beta-cta')?.getAttribute('href'),
+      visibleForms: [...document.querySelectorAll('form')].filter(form => form.offsetParent).length,
+      definition: document.querySelector('#beta form[name=beta-signups]')?.hidden,
+      gallery: document.querySelectorAll('.gallery-card').length,
+    })`)
+    assert.deepEqual(result, { sections: true, nav: '/beta/', button: '/beta/', visibleForms: 0, definition: true, gallery: 10 })
+    assert.deepEqual(page.errors, [])
+    await page.close()
+  })
+
+  test('privacy policy still renders, with working navigation', async () => {
+    const page = await chrome.newPage()
+    await page.goto(`${server.url}/privacy-policy/`)
+    assert.equal(await page.evaluate(text('h1')), 'tunga privacy policy')
+    const hrefs = await page.evaluate(`[...document.querySelectorAll('#main-nav a')].map(a => a.getAttribute('href'))`)
+    assert.deepEqual(hrefs, ['/#features', '/#screens', '/#privacy', '/#faq', '/beta/'])
+    await page.close()
+  })
+})

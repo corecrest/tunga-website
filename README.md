@@ -7,7 +7,10 @@ npm ci
 npm run dev
 npm run build
 npm run preview
+npm test
 ```
+
+`npm test` builds the site, then runs the unit tests and the headless Chrome tests in `tests/`. The browser tests need Chrome or Chromium; set `CHROME_PATH` if it isn't found.
 
 The production build is in `dist/`. The website uses local app screenshots, wordmarks, and fonts. The original screenshots are in `screenshots/`.
 
@@ -29,6 +32,12 @@ Open http://127.0.0.1:8080. To choose a different port, set `TUNGA_PORT`. To inc
 
 The final image serves only the compiled site through unprivileged NGINX. Compose uses a read-only root filesystem, drops all Linux capabilities, prevents privilege escalation, and gives NGINX a small in-memory directory for its PID and temporary files. The host port binds to loopback. For public deployment, serve it through an HTTPS reverse proxy. Refresh the pinned base-image digests as security updates are released.
 
+## Beta campaign page
+
+`/beta/` is the story-led enrollment page for the Android beta. It has its own HTML entry (`beta/index.html`) with absolute canonical and share URLs, and the build prerenders it to `dist/beta/index.html`. The homepage's **Join the beta** links point to it. The homepage `#beta` section keeps its anchor for existing links and now shows a large **Join the beta** button to `/beta/` instead of a form.
+
+Its screenshots are WebP copies of the PNGs in `screenshots/`. After changing a screenshot or the share image template, run `npm run beta:assets`. See [the beta page notes](docs/BETA-PAGE.md) for the architecture, screenshot inventory, motion storyboard and open items.
+
 ## Android app privacy policy
 
 The build prerenders the policy at `dist/privacy-policy/index.html`, and the container serves it at `/privacy-policy`.
@@ -37,7 +46,7 @@ The production site is https://tunga.corecrest.tech and is hosted on Netlify. Us
 
 ## Android beta signups
 
-The signup form uses Netlify Forms. Netlify detects the `beta-signups` form in the prerendered `dist/index.html` during deployment. Submissions send URL-encoded form data to `/`, including the hidden `form-name` field and an empty spam honeypot. The page shows its existing success or retry message without navigating away.
+The signup form uses Netlify Forms. The visible form is on `/beta/`. Netlify detects the `beta-signups` form during deployment from the prerendered `dist/beta/index.html` and from a hidden copy of its fields kept in `dist/index.html`, so the form stays registered from the homepage as before. Submissions send URL-encoded form data to `/`, including the hidden `form-name` field and an empty spam honeypot. A browser test checks that both copies declare exactly the fields the script sends. It validates and normalizes the email in the browser, shows success only after Netlify confirms the submission, and explains network, server and rate-limit failures without navigating away. Netlify doesn't deduplicate submissions, so the browser remembers a hash of each address it has enrolled and tells the visitor when they've already joined.
 
 For Netlify, use `npm run build` as the build command and `dist` as the publish directory. Form detection must be enabled before deploying this change. After deployment, check that `beta-signups` appears under **Forms** in Netlify, submit a test signup, and confirm it appears there. Invitations are sent separately by the operator.
 

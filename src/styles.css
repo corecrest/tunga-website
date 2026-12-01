@@ -3,7 +3,7 @@
 :root {
   --paper:#f5f1e7; --ink:#18291e; --muted:#47554a; --green:#076d1c;
   --forest:#13291d; --lime:#dbf35b; --sage:#e4eddb; --line:#c8cbba;
-  --cream:#faf8f3; --ease:cubic-bezier(.23,1,.32,1); --fast:160ms;
+  --cream:#faf8f3; --error:#a3261b; --ease:cubic-bezier(.23,1,.32,1); --fast:160ms;
   --gutter:clamp(16px,5vw,72px);
   color:var(--ink); background:var(--paper); font: 400 16px/1.6 Inter, sans-serif;
 }
@@ -217,14 +217,39 @@ body:has(dialog[open]) {overflow:hidden}
 .beta-section {background:var(--sage);border-block:1px solid var(--ink);padding-block:clamp(48px,8vw,100px)}
 .beta-inner {display:grid;grid-template-columns:1fr minmax(0,28rem);gap:clamp(24px,6vw,80px);align-items:center}
 .beta-inner > div p {max-width:39ch;margin-top:15px;color:var(--muted)}
-.beta-form {background:var(--paper);border:1px solid var(--ink);box-shadow:5px 6px 0 var(--forest);padding:clamp(15px,3vw,27px);display:grid;gap:9px;justify-items:start}
+.beta-cta {justify-self:end;min-height:clamp(72px,8vw,96px);padding:16px clamp(28px,3vw,40px) 16px clamp(32px,3.4vw,48px);gap:clamp(16px,2vw,28px);font:700 clamp(1.35rem,2.6vw,2.1rem)/1.1 Space,sans-serif;letter-spacing:-.025em}
+.beta-cta svg {width:clamp(26px,2.6vw,36px);height:clamp(26px,2.6vw,36px)}
+.beta-form,.enroll-done {background:var(--paper);border:1px solid var(--ink);box-shadow:5px 6px 0 var(--forest);padding:clamp(15px,3vw,27px);display:grid;gap:9px;justify-items:start}
 .beta-form label {font-weight:700}
-.beta-form input {width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--ink);border-radius:5px;background:var(--cream);color:var(--ink);font:inherit}
+.beta-form input {width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--ink);border-radius:5px;background:var(--cream);color:var(--ink);font:inherit;font-size:max(16px,1rem)}
+.beta-form input::placeholder {color:#6f7a70}
+.beta-form input[aria-invalid="true"] {border-color:var(--error);box-shadow:inset 0 0 0 1px var(--error)}
 .beta-form p {font-size:.875rem;color:var(--muted)}
-.beta-form [role="status"]:empty {margin-top:-9px}
+.beta-form .enroll-use a {color:var(--green);font-weight:600}
+.beta-form .enroll-error {color:var(--error);font-weight:600;margin-top:-3px}
+.beta-form .enroll-message:empty {display:none}
+.beta-form .enroll-message.is-error {color:var(--error);font-weight:600}
 .beta-form .button {border:0;margin-top:5px;text-align:left;font:inherit;font-weight:650}
-.beta-form .button:disabled {cursor:default;background:var(--muted);transform:none}
-@media (max-width:760px) {.beta-inner {grid-template-columns:1fr}}
+.beta-form .button[aria-disabled] {cursor:progress;background:var(--muted);transform:none}
+.enroll-spinner {width:18px;height:18px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:enroll-spin 700ms linear infinite}
+@keyframes enroll-spin {to{transform:rotate(1turn)}}
+.text-link {background:none;border:0;padding:0;cursor:pointer;color:inherit;text-decoration:none}
+.enroll-done {justify-items:start;gap:10px}
+.enroll-done h3 {font-size:clamp(1.6rem,3vw,2.1rem);outline-offset:6px}
+.enroll-done p {color:var(--muted);max-width:42ch}
+.enroll-done .text-link {font-size:.92rem;color:var(--green)}
+.enroll-done .text-link svg {width:18px;height:18px}
+.enroll-wordmark {width:74px;height:auto}
+.enroll-check {width:52px;height:52px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.enroll-check circle {stroke:var(--green);stroke-width:2;fill:var(--lime);stroke-dasharray:151;animation:enroll-draw 520ms var(--ease) both}
+.enroll-check path {stroke:var(--forest);stroke-width:3;stroke-dasharray:32;animation:enroll-draw 360ms var(--ease) 300ms both}
+.enroll-done > :not(svg) {animation:enroll-rise 360ms var(--ease) both}
+.enroll-done > h3 {animation-delay:120ms}
+.enroll-done > p,.enroll-done > button {animation-delay:180ms}
+@keyframes enroll-draw {from{stroke-dashoffset:var(--dash,151)}}
+.enroll-check path {--dash:32}
+@keyframes enroll-rise {from{opacity:0;transform:translateY(8px)}}
+@media (max-width:760px) {.beta-inner {grid-template-columns:1fr} .beta-cta {justify-self:stretch;justify-content:space-between}}
 .closing {background:var(--lime);padding-block:clamp(48px,7vw,90px)}
 .closing-inner {position:relative;isolation:isolate;display:flex;justify-content:space-between;align-items:center;gap:24px}
 .closing-mark {display:grid;place-items:center;position:absolute;right:18%;top:-16%;z-index:-1;transform:rotate(-12deg);color:#a6b642}

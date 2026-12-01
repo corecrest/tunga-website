@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>tunga beta social preview</title>
+<style>
+  @font-face{font-family:Inter;src:url('/public/fonts/Inter-Variable.ttf');font-weight:100 900}
+  @font-face{font-family:Space;src:url('/public/fonts/SpaceGrotesk-Variable.ttf');font-weight:300 700}
+  *{box-sizing:border-box;margin:0}
+  html,body{width:1200px;height:630px;overflow:hidden}
+  body{background:#f5f1e7;color:#18291e;font:400 22px/1.4 Inter,sans-serif;position:relative}
+  .copy{position:absolute;left:72px;top:64px;width:600px}
+  .wordmark{width:150px;display:block}
+  .eyebrow{margin-top:54px;font:700 17px/1 Space,sans-serif;letter-spacing:.14em;color:#076d1c}
+  h1{margin-top:18px;font:700 92px/.9 Space,sans-serif;letter-spacing:-.055em}
+  h1 span{color:#076d1c}
+  p{margin-top:28px;font-size:24px;color:#47554a;max-width:23ch}
+  .sign{position:absolute;left:72px;bottom:52px;font:700 20px/1 Space,sans-serif;letter-spacing:-.01em}
+  .panel{position:absolute;right:-30px;top:-40px;width:520px;height:720px;background:#e4eddb;border-left:1px solid #18291e;transform:rotate(-4deg)}
+  .phone{position:absolute;width:250px;background:#202720;padding:7px;border-radius:30px;box-shadow:16px 24px 34px #17331f40}
+  .phone img{display:block;width:100%;border-radius:24px}
+  .a{right:250px;top:96px;transform:rotate(-7deg)}
+  .b{right:46px;top:150px;transform:rotate(5deg)}
+  .tag{position:absolute;right:300px;top:66px;z-index:2;background:#dbf35b;border:1.5px solid #18291e;padding:8px 14px;font:700 17px/1 Space,sans-serif;transform:rotate(-5deg);box-shadow:3px 4px 0 #18291e}
+</style>
+</head>
+<body>
+  <div class="panel"></div>
+  <div class="copy">
+    <img class="wordmark" src="/public/brand/tunga-wordmark.svg" alt="">
+    <div class="eyebrow">EARLY ACCESS · ANDROID · RWANDA</div>
+    <h1>Life is more <span>than money.</span></h1>
+    <p>Join the tunga Android beta.</p>
+  </div>
+  <div class="sign">Made for money. Built for life.</div>
+  <span class="tag">Beta</span>
+  <span class="phone a"><img src="/screenshots/home.png" alt=""></span>
+  <span class="phone b"><img src="/screenshots/to-spend.png" alt=""></span>
+  <script>
+    Promise.all([document.fonts.ready, ...Array.from(document.images, image => image.decode())])
+      .then(() => { document.documentElement.dataset.ready = 'true' })
+  </script>
+</body>
+</html>

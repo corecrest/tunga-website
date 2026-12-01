@@ -15,7 +15,7 @@ try {
       rollupOptions: { output: { entryFileNames: 'render.mjs' } },
     },
   })
-  const { render } = await import(pathToFileURL(join(renderDirectory, 'render.mjs')).href)
+  const { render, renderBeta } = await import(pathToFileURL(join(renderDirectory, 'render.mjs')).href)
   const file = new URL('../dist/index.html', import.meta.url)
   const template = await readFile(file, 'utf8')
   const prerender = (page, path) => page.replace('<div id="root"></div>', () => `<div id="root">${render(path)}</div>`)
@@ -40,6 +40,11 @@ try {
   const policyDirectory = new URL('../dist/privacy-policy/', import.meta.url)
   await mkdir(policyDirectory, { recursive: true })
   await writeFile(new URL('index.html', policyDirectory), prerender(policyTemplate, '/privacy-policy'))
+
+  // The beta page has its own HTML entry, with absolute share and canonical URLs.
+  const betaFile = new URL('../dist/beta/index.html', import.meta.url)
+  const betaTemplate = await readFile(betaFile, 'utf8')
+  await writeFile(betaFile, betaTemplate.replace('<div id="root"></div>', () => `<div id="root">${renderBeta()}</div>`))
 } finally {
   await rm(renderDirectory, { recursive: true, force: true })
 }

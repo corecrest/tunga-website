@@ -3,6 +3,9 @@
 !package-lock.json
 !index.html
 !tsconfig.json
+!vite.config.mjs
+!beta/
+!beta/**
 !src/
 !src/**
 !scripts/
