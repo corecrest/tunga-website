@@ -20,21 +20,18 @@ try {
   const template = await readFile(file, 'utf8')
   const prerender = (page, path) => page.replace('<div id="root"></div>', () => `<div id="root">${render(path)}</div>`)
   const { VITE_SITE_URL } = loadEnv('production', process.cwd())
-  const siteUrl = process.env.VITE_SITE_URL || VITE_SITE_URL
-  let html = template
-  if (siteUrl) {
-    const origin = new URL(siteUrl)
-    if (origin.protocol !== 'https:') throw new Error('VITE_SITE_URL must be an HTTPS URL')
-    const image = new URL('/social-preview.png', origin).href.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
-    html = template.replace('content="/social-preview.png"', `content="${image}"`)
-  }
-  await writeFile(file, prerender(html, '/'))
+  const origin = new URL(process.env.VITE_SITE_URL || VITE_SITE_URL || 'https://tunga.corecrest.tech')
+  if (origin.protocol !== 'https:') throw new Error('VITE_SITE_URL must be an HTTPS URL')
+  // Share previews and search engines need absolute URLs.
+  const absolute = path => new URL(path, origin).href.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
+  const pageUrl = path => `<link rel="canonical" href="${absolute(path)}">\n    <meta property="og:url" content="${absolute(path)}">`
+  const html = template.replace('content="/social-preview.png"', `content="${absolute('/social-preview.png')}"`)
+  await writeFile(file, prerender(html.replace(/(<title>[^<]*<\/title>)/, `$1\n    ${pageUrl('/')}`), '/'))
 
   const policyTitle = 'tunga privacy policy'
   const policyDescription = 'The privacy policy for the tunga Android app by CoreCrest. Learn what tunga reads, what it keeps, and what leaves your phone.'
-  const policyCanonical = 'https://tunga.corecrest.tech/privacy-policy'
   const policyTemplate = html
-    .replace(/<title>[^<]*<\/title>/, `<title>${policyTitle}</title>\n    <link rel="canonical" href="${policyCanonical}">`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${policyTitle}</title>\n    ${pageUrl('/privacy-policy/')}`)
     .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*"/g, `$1${policyDescription}"`)
     .replace(/(<meta property="og:title" content=")[^"]*"/, `$1${policyTitle}"`)
   const policyDirectory = new URL('../dist/privacy-policy/', import.meta.url)

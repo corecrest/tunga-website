@@ -44,6 +44,32 @@ async function fillAndSubmit(page, value) {
   await page.evaluate(`document.querySelector('.beta-form button[type=submit]').click()`)
 }
 
+describe('search and share metadata', () => {
+  const site = 'https://tunga\\.corecrest\\.tech'
+  test('home and policy pages have absolute canonical and share URLs', async () => {
+    for (const [file, path] of [['index.html', '/'], ['privacy-policy/index.html', '/privacy-policy/']]) {
+      const html = await readFile(new URL(`../dist/${file}`, import.meta.url), 'utf8')
+      const url = `${site}${path}`
+      assert.match(html, new RegExp(`<link rel="canonical" href="${url}">`), file)
+      assert.match(html, new RegExp(`<meta property="og:url" content="${url}">`), file)
+      assert.match(html, new RegExp(`property="og:image" content="${site}/social-preview\\.png"`), file)
+    }
+  })
+
+  test('the homepage structured data parses and names the app', async () => {
+    const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8')
+    const data = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
+    const app = data['@graph'].find(item => item['@type'] === 'MobileApplication')
+    assert.equal(app.name, 'tunga')
+    assert.equal(app.operatingSystem, 'Android')
+  })
+
+  test('the sitemap lists only URLs that serve without a redirect', async () => {
+    const sitemap = await readFile(new URL('../public/sitemap.xml', import.meta.url), 'utf8')
+    assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]), ['https://tunga.corecrest.tech/', 'https://tunga.corecrest.tech/beta/', 'https://tunga.corecrest.tech/privacy-policy/'])
+  })
+})
+
 describe('beta page', () => {
   test('is prerendered with its content, form and metadata', async () => {
     const html = await readFile(new URL('../dist/beta/index.html', import.meta.url), 'utf8')

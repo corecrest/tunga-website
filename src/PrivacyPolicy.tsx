@@ -1,8 +1,8 @@
-export const privacyPolicyPath = '/privacy-policy'
+// The trailing slash is the URL Netlify serves; the bare path redirects to it.
+export const privacyPolicyPath = '/privacy-policy/'
 
 export function isPrivacyPolicyPath(path: string) {
-  const normalizedPath = path.replace(/\/$/, '')
-  return normalizedPath === privacyPolicyPath
+  return path.replace(/\/$/, '') === privacyPolicyPath.replace(/\/$/, '')
 }
 
 export default function PrivacyPolicy() {
