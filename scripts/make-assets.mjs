@@ -1,7 +1,7 @@
-// Makes the site's screenshot images and the beta page's social preview.
+// Makes the site's screenshot images and both social previews.
 // Each screenshot in screenshots/ becomes 360, 540 and 720 px WebP files in
 // public/screens/, used through screenImage() in src/ui.tsx. Run with
-// `npm run assets` after changing a screenshot or scripts/og/beta-social.html.
+// `npm run assets` after changing a screenshot or a page in scripts/og/.
 import { mkdir, writeFile } from 'node:fs/promises'
 import { launch } from './chrome.mjs'
 import { serve } from './serve.mjs'
@@ -35,9 +35,12 @@ try {
     console.log(`${name} ${(bytes.length / 1024).toFixed(0)} KB`)
   }
 
-  await page.waitFor('document.documentElement.dataset.ready === "true"')
-  await writeFile(new URL('../public/beta-social.png', import.meta.url), await page.screenshot())
-  console.log('beta-social.png')
+  for (const [template, output] of [['beta-social', 'beta-social'], ['home-social', 'social-preview']]) {
+    await page.goto(`${server.url}/scripts/og/${template}.html`)
+    await page.waitFor('document.documentElement.dataset.ready === "true"')
+    await writeFile(new URL(`../public/${output}.png`, import.meta.url), await page.screenshot())
+    console.log(`${output}.png`)
+  }
 } finally {
   await chrome.close()
   await server.close()

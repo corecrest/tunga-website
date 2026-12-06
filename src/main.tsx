@@ -1,8 +1,8 @@
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import App from './App'
-import { isPrivacyPolicyPath } from './PrivacyPolicy'
+import { pageFor } from './pages'
 
-const app = <App onPolicy={isPrivacyPolicyPath(window.location.pathname)} />
+const app = <App page={pageFor(window.location.pathname)} />
 const root = document.getElementById('root')!
 if (root.hasChildNodes()) {
   hydrateRoot(root, app)

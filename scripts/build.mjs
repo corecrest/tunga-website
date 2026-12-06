@@ -28,15 +28,21 @@ try {
   const html = template.replace('content="/social-preview.png"', `content="${absolute('/social-preview.png')}"`)
   await writeFile(file, prerender(html.replace(/(<title>[^<]*<\/title>)/, `$1\n    ${pageUrl('/')}`), '/'))
 
-  const policyTitle = 'tunga privacy policy'
-  const policyDescription = 'The privacy policy for the tunga Android app by CoreCrest. Learn what tunga reads, what it keeps, and what leaves your phone.'
-  const policyTemplate = html
-    .replace(/<title>[^<]*<\/title>/, `<title>${policyTitle}</title>\n    ${pageUrl('/privacy-policy/')}`)
-    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*"/g, `$1${policyDescription}"`)
-    .replace(/(<meta property="og:title" content=")[^"]*"/, `$1${policyTitle}"`)
-  const policyDirectory = new URL('../dist/privacy-policy/', import.meta.url)
-  await mkdir(policyDirectory, { recursive: true })
-  await writeFile(new URL('index.html', policyDirectory), prerender(policyTemplate, '/privacy-policy'))
+  // Pages that reuse the homepage's HTML with their own title and description.
+  const pages = [
+    { path: '/privacy-policy/', title: 'tunga privacy policy', description: 'The privacy policy for the tunga Android app by CoreCrest. Learn what tunga reads, what it keeps, and what leaves your phone.' },
+    { path: '/about/', title: 'About tunga | Made for money. Built for life.', description: 'tunga is a privacy-first personal finance app built in Rwanda by CoreCrest, helping people understand, plan and manage their money with confidence.' },
+    { path: '/partners/', title: 'Partner with tunga', description: 'Work with tunga, a privacy-first financial wellness platform designed for African digital economies, starting with Rwanda. Get in touch with CoreCrest.' },
+  ]
+  for (const { path, title, description } of pages) {
+    const page = html
+      .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>\n    ${pageUrl(path)}`)
+      .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*"/g, `$1${description}"`)
+      .replace(/(<meta property="og:title" content=")[^"]*"/, `$1${title}"`)
+    const directory = new URL(`../dist${path}`, import.meta.url)
+    await mkdir(directory, { recursive: true })
+    await writeFile(new URL('index.html', directory), prerender(page, path))
+  }
 
   // The beta page has its own HTML entry, with absolute share and canonical URLs.
   const betaFile = new URL('../dist/beta/index.html', import.meta.url)

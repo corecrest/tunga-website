@@ -1,10 +1,13 @@
 import { useEffect } from 'react'
 import BetaForm from '../BetaForm'
 import { privacyPolicyPath } from '../PrivacyPolicy'
+import { pillars } from '../pillars'
+import ToSpendLedger from '../ToSpendLedger'
 import { Icon, screenImage, Wordmark } from '../ui'
-import { available, balances, expectations, faqs, formatRwf, ledger, privacyPoints, shots, type ShotId } from './content'
+import { balances, commitments, expectations, faqs, formatRwf, ledger, privacyPoints, shots, type ShotId } from './content'
 import { startBetaMotion } from './motion'
 import '../styles.css'
+import '../editorial.css'
 import './beta.css'
 
 function Shot({ id, eager = false, decorative = false, sizes = '(max-width: 600px) 56vw, 300px' }: { id: ShotId; eager?: boolean; decorative?: boolean; sizes?: string }) {
@@ -25,6 +28,9 @@ function WordmarkDraw({ className = '' }: { className?: string }) {
   </svg>
 }
 
+const pillarName = (id: string) => pillars.find(pillar => pillar.id === id)!.name
+const pillarTitle = (id: string) => pillars.find(pillar => pillar.id === id)!.title
+
 function Tag({ label, amount, className = '' }: { label: string; amount?: string; className?: string }) {
   return <span className={`tag ${className}`}><span>{label}</span>{amount && <strong>{amount}</strong>}</span>
 }
@@ -34,11 +40,9 @@ const storyTags = [
   { step: 1, id: 'bank', label: 'Bank account', amount: formatRwf(balances[0].amount) },
   { step: 1, id: 'momo', label: 'MoMo wallet', amount: formatRwf(balances[1].amount) },
   { step: 1, id: 'cash', label: 'Cash', amount: formatRwf(balances[2].amount) },
-  { step: 2, id: 'rent', label: 'Rent · due on the 28th', amount: formatRwf(100_000) },
-  { step: 2, id: 'loan', label: 'Loan installment', amount: formatRwf(40_000) },
-  { step: 2, id: 'power', label: 'Electricity', amount: formatRwf(10_000) },
+  ...commitments.map(item => ({ step: 2, id: item.id, label: item.label, amount: formatRwf(item.amount) })),
   { step: 2, id: 'food', label: 'Groceries until month end', amount: formatRwf(25_000) },
-  { step: 2, id: 'save', label: 'Savings promise', amount: formatRwf(75_000) },
+  { step: 2, id: 'save', label: 'School fees savings', amount: formatRwf(75_000) },
   { step: 3, id: 'dinner', label: 'Dinner with Aline · Friday, 7 pm' },
   { step: 4, id: 'total', label: 'Balance', amount: formatRwf(ledger.recorded) },
 ]
@@ -87,13 +91,14 @@ function Story() {
           <h2 id="story-title">It’s the 23rd of the month.</h2>
         </div>
         <div className="story-step" data-story-step="1" data-reveal>
-          <p>You have money in your bank account.</p>
+          <p>Your salary came in at the start of the month.</p>
+          <p>Some of it is in your bank account.</p>
           <p>Some in your MoMo wallet.</p>
           <p>A little cash in your pocket.</p>
           <StoryTags step={1} />
         </div>
         <div className="story-step" data-story-step="2" data-reveal>
-          <p>Your rent is coming up. Your loan payment is due soon. And you promised yourself you’d save something this month.</p>
+          <p>Rent is due on the 28th. Your loan installment is coming up. You’ve sent something home to family, and you promised yourself you’d keep saving for school fees.</p>
           <StoryTags step={2} />
         </div>
         <div className="story-step" data-story-step="3" data-reveal>
@@ -113,7 +118,7 @@ function Story() {
     </div>
     <div className="wrap bx-climax" data-story-step="5" data-reveal>
       <p>You have money.</p>
-      <p>But can you afford to spend it?</p>
+      <p>But what can you confidently do with it?</p>
     </div>
   </section>
 }
@@ -124,28 +129,11 @@ function Realization() {
       <h2 id="real-title">There’s a difference between the money you have and <em>the money you can afford to spend.</em></h2>
       <p className="lede">Your balance tells you what you have today. It doesn’t necessarily tell you what you need for tomorrow.</p>
       <div className="bx-real-grid">
-        <figure className="bx-ledger" data-reveal data-ledger>
-          <figcaption className="example-label">Illustrative example · Not a personal calculation</figcaption>
-          <div className="bx-ledger-figure">
-            <span className="bx-ledger-label" data-ledger-label>Estimated available to spend</span>
-            <span className="bx-ledger-amount" aria-hidden="true"><small>RWF</small> <span data-ledger-amount>{available.toLocaleString('en-US')}</span></span>
-          </div>
-          <div className="bx-bar" aria-hidden="true">
-            {ledger.parts.map(part => <i key={part.id} className={`seg seg-${part.id}`} data-ledger-part />)}
-            <i className="seg seg-available" data-ledger-part />
-          </div>
-          <dl className="bx-rows">
-            <div className="bx-row is-recorded"><dt>Recorded balances <span>Bank, MoMo and cash</span></dt><dd>{formatRwf(ledger.recorded)}</dd></div>
-            {ledger.parts.map(part => <div key={part.id} className={`bx-row row-${part.id}`} data-ledger-row>
-              <dt>{part.label} <span>{part.detail}</span></dt><dd><span aria-hidden="true">− </span><span className="sr-only">minus </span>{formatRwf(part.amount)}</dd>
-            </div>)}
-            <div className="bx-row is-total" data-ledger-row><dt>Estimated available to spend</dt><dd>{formatRwf(available)}</dd></div>
-          </dl>
-        </figure>
+        <ToSpendLedger />
         <div className="bx-real-shot" data-reveal>
           <p className="annot">This is the idea behind To spend in tunga</p>
           <div className="crop crop-to-spend"><Shot id="to-spend" sizes="(max-width: 900px) 90vw, 420px" /></div>
-          <p className="bx-real-note">To spend estimates what’s left from your recorded balances after goals, bills, essential budgets and your safety cushion. Income that hasn’t arrived isn’t counted.</p>
+          <p className="bx-real-note">To spend estimates what’s left from your recorded balances after money reserved for goals, planned payments, essential budgets and your safety cushion. Income that hasn’t arrived isn’t counted, and the figure is a guide, not a guarantee.</p>
         </div>
       </div>
     </div>
@@ -157,7 +145,7 @@ function Meet() {
     <div className="wrap">
       <p className="eyebrow">Less guessing. More understanding.</p>
       <h2 id="meet-title"><span className="bx-meet-word">Meet</span> <WordmarkDraw /><span className="sr-only">tunga.</span></h2>
-      <p className="lede">A clearer picture of your money. A simpler way to make everyday payments. More confidence in the decisions you make.</p>
+      <p className="lede">A clearer picture of your money. More confidence in what you can spend. A simpler way to make everyday payments.</p>
       <div className="bx-meet-stage">
         <Device id="activity" className="meet-left" />
         <div className="meet-centre">
@@ -180,8 +168,8 @@ function Chapters() {
 
       <article className="chapter" data-reveal aria-labelledby="ch-a">
         <div className="chapter-copy">
-          <p className="index-label"><b>A</b> Clarity</p>
-          <h3 id="ch-a">Know where you stand.</h3>
+          <p className="index-label"><b>A</b> {pillarName('clarity')}</p>
+          <h3 id="ch-a">{pillarTitle('clarity')}</h3>
           <p>You shouldn’t have to check three different accounts and do mental calculations just to understand how much money you have.</p>
           <p className="chapter-detail">Add MoMo, bank accounts, cards, cash and savings, and see your balances and net worth together.</p>
         </div>
@@ -189,9 +177,9 @@ function Chapters() {
           <div className="vis-a-tags" aria-hidden="true">
             <Tag label="MoMo" amount="RWF 225,500" />
             <Tag label="Cash" amount="RWF 45,000" />
-            <Tag label="Current account" amount="RWF 3,010,000" />
-            <Tag label="Savings" amount="RWF 2,400,000" />
-            <span className="vis-a-sum">= RWF 5,680,500</span>
+            <Tag label="Current account" amount="RWF 360,000" />
+            <Tag label="Savings" amount="RWF 2,700,000" />
+            <span className="vis-a-sum">= RWF 3,330,500</span>
           </div>
           <div className="vis-a-phone">
             <Device id="accounts" />
@@ -202,34 +190,18 @@ function Chapters() {
 
       <article className="chapter is-flip" data-reveal aria-labelledby="ch-b">
         <div className="chapter-copy">
-          <p className="index-label"><b>B</b> Convenience</p>
-          <h3 id="ch-b">Take care of everyday life.</h3>
-          <p className="chapter-lead">Send money home. Pay for lunch. Buy airtime. Pay a merchant.</p>
-          <p>Everyday payments should fit naturally into your day.</p>
-          <p className="chapter-detail">Send money, pay a merchant by code or QR, buy airtime or pay a supported bill, and save the people you pay often. You approve every payment in MTN MoMo, and its confirmation lets tunga record it.</p>
-        </div>
-        <div className="chapter-visual vis-b">
-          <Device id="beneficiaries" className="vis-b-back" />
-          <Device id="pay" className="vis-b-front" />
-          <svg className="vis-b-flow" viewBox="0 0 200 120" aria-hidden="true"><path pathLength={1} d="M8 104C52 104 60 22 120 22s58 30 72 30" /><circle r="5" cx="192" cy="52" /></svg>
-          <span className="annot vis-b-annot" aria-hidden="true">You approve it in MTN MoMo</span>
-        </div>
-      </article>
-
-      <article className="chapter" data-reveal aria-labelledby="ch-c">
-        <div className="chapter-copy">
-          <p className="index-label"><b>C</b> Confidence</p>
-          <h3 id="ch-c">Be ready for tomorrow.</h3>
+          <p className="index-label"><b>B</b> {pillarName('confidence')}</p>
+          <h3 id="ch-b">{pillarTitle('confidence')}</h3>
           <p className="chapter-lead">Rent. School fees. Loan installments. The things you know are coming.</p>
           <p>Understand what is due before deciding what to spend today.</p>
-          <p className="chapter-detail">Keep bills and expected income on a calendar, with reminders on your phone. Essential budgets and To spend take what’s due into account.</p>
+          <p className="chapter-detail">Keep bills and expected income on a calendar, with reminders on your phone. Budgets show what’s left in each, and To spend estimates what you can spend once what’s due is set aside.</p>
         </div>
         <div className="chapter-visual vis-c">
           <ol className="timeline" aria-label="Example upcoming payments">
-            <li><time>29 Nov</time><span>Internet</span><strong>RWF 25,000</strong></li>
-            <li><time>29 Nov</time><span>School fees</span><strong>RWF 90,000</strong></li>
-            <li><time>5 Dec</time><span>Gym</span><strong>RWF 20,000</strong></li>
-            <li><time>16 Dec</time><span>Car loan</span><strong>RWF 150,000</strong></li>
+            <li><time>30 Nov</time><span>Internet</span><strong>RWF 25,000</strong></li>
+            <li><time>30 Nov</time><span>School fees</span><strong>RWF 90,000</strong></li>
+            <li><time>6 Dec</time><span>Gym</span><strong>RWF 20,000</strong></li>
+            <li><time>17 Dec</time><span>Car loan</span><strong>RWF 150,000</strong></li>
           </ol>
           <div className="vis-c-phones">
             <Device id="budgets" className="vis-c-back" />
@@ -238,10 +210,10 @@ function Chapters() {
         </div>
       </article>
 
-      <article className="chapter is-flip" data-reveal aria-labelledby="ch-d">
+      <article className="chapter" data-reveal aria-labelledby="ch-c">
         <div className="chapter-copy">
-          <p className="index-label"><b>D</b> Progress</p>
-          <h3 id="ch-d">Make room for what matters.</h3>
+          <p className="index-label"><b>C</b> {pillarName('progress')}</p>
+          <h3 id="ch-c">{pillarTitle('progress')}</h3>
           <p className="chapter-lead">A new home. An emergency fund. Becoming debt-free. Something you’ve been saving towards.</p>
           <p>Your everyday financial decisions should help you move towards the life you want.</p>
           <p className="chapter-detail">Track the money you set aside for goals and what’s left to repay on loans. tunga keeps count; moving the money stays your decision.</p>
@@ -254,7 +226,27 @@ function Chapters() {
             <span className="vis-d-row"><b>Emergency fund</b><b>60%</b></span>
             <span className="vis-d-bar"><i /></span>
             <span className="vis-d-meta">RWF 900,000 of RWF 1,500,000</span>
+            <span className="vis-d-row is-loan"><b>Car loan</b><b>50% repaid</b></span>
+            <span className="vis-d-bar is-loan"><i /></span>
+            <span className="vis-d-meta">RWF 1,800,000 left to repay</span>
           </div>
+        </div>
+      </article>
+
+
+      <article className="chapter is-flip" data-reveal aria-labelledby="ch-d">
+        <div className="chapter-copy">
+          <p className="index-label"><b>D</b> {pillarName('convenience')}</p>
+          <h3 id="ch-d">{pillarTitle('convenience')}</h3>
+          <p className="chapter-lead">Send money home. Pay for lunch. Buy airtime. Pay a merchant.</p>
+          <p>Everyday payments should fit naturally into your day.</p>
+          <p className="chapter-detail">Send money, pay a merchant by code or QR, buy airtime or pay a supported bill, and save the people you pay often. You approve every payment in MTN MoMo, and its confirmation lets tunga record it.</p>
+        </div>
+        <div className="chapter-visual vis-b">
+          <Device id="beneficiaries" className="vis-b-back" />
+          <Device id="pay" className="vis-b-front" />
+          <svg className="vis-b-flow" viewBox="0 0 200 120" aria-hidden="true"><path pathLength={1} d="M8 104C52 104 60 22 120 22s58 30 72 30" /><circle r="5" cx="192" cy="52" /></svg>
+          <span className="annot vis-b-annot" aria-hidden="true">You approve it in MTN MoMo</span>
         </div>
       </article>
     </div>
@@ -287,11 +279,11 @@ function Invitation() {
   return <section className="bx-invite" id="invitation" aria-labelledby="invite-title">
     <div className="wrap bx-invite-grid">
       <div>
-        <h2 id="invite-title">Be part of what comes next.</h2>
+        <h2 id="invite-title">Help shape a better way to manage money.</h2>
       </div>
       <div>
-        <p className="lede">We’re building tunga for the way people live, spend and manage money in Rwanda.</p>
-        <p>Join the Android beta, experience a clearer way to manage your money, and help us shape what tunga becomes.</p>
+        <p className="lede">Join the tunga beta and experience a more connected way to understand, plan and manage your money. Your feedback will help shape what comes next.</p>
+        <p>We’re building tunga for the way people live, spend and manage money in Rwanda. Here’s what joining involves.</p>
         <ol className="expect" data-reveal>{expectations.map(([title, text], index) => <li key={title}><span aria-hidden="true">0{index + 1}</span><h3>{title}</h3><p>{text}</p></li>)}</ol>
       </div>
     </div>

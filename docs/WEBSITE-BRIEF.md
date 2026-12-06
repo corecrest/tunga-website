@@ -1,6 +1,8 @@
 # tunga marketing website brief
 
-Build a public, mobile-first landing page for tunga, an Android personal finance app for Rwanda. The page should help someone understand what the app does, see the real interface, and find the confirmed way to get it. This brief pairs ready-to-use copy with the assets and implementation notes needed to build the page.
+> **December 2026:** tunga was repositioned from a MoMo payment and money tracker to a privacy-first personal finance and financial wellness platform, starting with Rwanda. [BRAND-POSITIONING.md](BRAND-POSITIONING.md) is the source for positioning, pillars and messaging guardrails, and this brief has been updated to match. The page now runs: hero, problem, four pillars, To spend, gallery, privacy, FAQ, mission, closing.
+
+Build a public, mobile-first landing page for tunga, a privacy-first personal finance app for Android, starting with Rwanda. The page should help someone understand what the app does, see the real interface, and find the confirmed way to get it. This brief pairs ready-to-use copy with the assets and implementation notes needed to build the page.
 
 ## Product in one paragraph
 
@@ -17,26 +19,43 @@ Use the lowercase tunga wordmark. Link to **Features**, **Screens**, **Privacy**
 ### 2. Hero
 
 **Headline**  
-See where your money goes.
+Your money. Your life. Your control.
 
 **Description**  
-Track MoMo and bank activity, plan what’s due, and see what you have left to spend. tunga brings your money together on Android.
+Bring your mobile money, bank accounts and cash together. Know what you can spend, stay ahead of your commitments and build towards your goals.
+
+**Brand line**  
+Built in Rwanda. Made for life.
+
+**Trust statement**  
+Private by design. Always in your control.
 
 **Primary action**  
-Get tunga for Android
+Join the beta while tunga is in beta; the confirmed download action once it's configured.
 
 **Secondary action**  
-See how it works
+Explore tunga
 
-Show the Home screenshot beside the copy on desktop and below it on mobile. If an Android download destination has yet to be confirmed, use **See how it works** as the primary action and link it to the next section.
+Show an interactive stack of Home, To spend, Insights, Planned payments and Pay beside the copy on desktop and below it on mobile.
 
-### 3. How it works
+### 3. The problem (replaces How it works)
+
+**Headline**  
+Your money is everywhere. Understanding it shouldn’t be complicated.
+
+Show scattered balances and commitments (illustrative RWF figures from `src/money.ts`) gathering into one picture. Keep it short; the beta page tells the full story.
+
+#### Former How it works copy
 
 1. **Add your accounts.** Keep MoMo, bank accounts, cards, cash, and savings in one place.
 2. **Choose what tunga can read.** Allow payment texts or notifications from supported senders to record activity automatically. You can also enter transactions yourself.
 3. **Plan what’s next.** See bills and income coming up, set budgets and goals, and check what you have left to spend this month.
 
-### 4. Features
+### 4. Four pillars (replaces Features)
+
+Clarity, Confidence, Progress and Convenience, each with its message, points and a real screen: see [BRAND-POSITIONING.md](BRAND-POSITIONING.md). Follow with a flagship To spend section, "Your balance isn’t your budget.", using the shared illustrative ledger beside the real To spend screen, and saying that it's an estimate from recorded information that excludes expected income and isn't a guarantee.
+
+#### Former feature copy, still accurate for individual capabilities
 
 Lead with the first three features. Use the others to explain the app’s depth in a second row or in the screen gallery.
 
@@ -59,7 +78,7 @@ See tunga in action.
 **Intro**  
 From your balance today to the bills due next month, see how the pieces fit together.
 
-Use **Home**, **Activity**, **Pay**, **Planned Payments**, and **Insights** in the first row or carousel. Offer the other screens as supporting views. Keep the screenshots legible at phone widths. Use the captions as visible labels and the alt text for the corresponding image.
+Order the screens: Home, To spend, Insights, Budgets, Planned payments, Goals, Loans, Accounts, Activity, Pay, Beneficiaries, Transaction details, then Monthly plan. The live captions and alt text are in `src/content.ts`; the table below is the original set. Keep the screenshots legible at phone widths. Use the captions as visible labels and the alt text for the corresponding image.
 
 | Screen | Caption | Alt text | File |
 |---|---|---|---|
@@ -79,7 +98,7 @@ The supplied screenshots are 1080 × 2160 PNGs with sample data. Label the galle
 ### 6. Privacy
 
 **Headline**  
-Your money records stay on your phone.
+Your money. Your data. Your control. (was: Your money records stay on your phone.)
 
 **Copy**  
 tunga encrypts your financial records on your device. There’s no tunga account, advertising, or analytics tracking. You choose which supported payment senders tunga reads, and you can turn access off in Android settings. Add a fingerprint lock or create an encrypted backup protected by your own password.
@@ -109,11 +128,16 @@ tunga is built for Android.
 
 ### 8. Final call to action and footer
 
+Before the closing, a short mission section: **Built in Rwanda. Designed for real life.**
+
 **Headline**  
-Get a clearer picture of your money.
+Made for money. Built for life.
+
+**Copy**  
+Understand your money. Stay ahead of your commitments. Make room for what matters.
 
 **Action**  
-Get tunga for Android
+Join the beta, or the confirmed download action once it's configured. Footer links add **About tunga** (`/about/`) and **Partners** (`/partners/`).
 
 Footer links should include **Privacy policy**, a verified **Support** contact, and the confirmed download destination. Credit CoreCrest. Show a Google Play badge only once a public listing is confirmed. If distribution is through an APK, label the action **Download Android APK** and link to the verified release page. If a waitlist is the chosen launch path, use **Join the waitlist** once its form and consent copy are live.
 
@@ -127,9 +151,9 @@ Footer links should include **Privacy policy**, a verified **Support** contact, 
 
 ## Search and social sharing
 
-- **Page title** — tunga | MoMo and money tracker for Rwanda
-- **Meta description** — Track MoMo and bank activity, plan bills, set budgets, and see where your money goes with tunga for Android.
-- **Social preview** — Use the wordmark, the hero headline, and the Home screenshot on the light canvas. Export a 1200 × 630 image and test it against the published page URL.
+- **Page title** — tunga | Personal Finance & Financial Wellness for Rwanda
+- **Meta description** — Bring your mobile money, bank accounts and cash together. Track spending, plan bills, manage budgets and savings goals, and know what you have left to spend with tunga.
+- **Social preview** — The wordmark, the hero headline, the signature, and the Home and To spend screenshots on the light canvas (`scripts/og/home-social.html`). Export a 1200 × 630 image and test it against the published page URL.
 
 ## Before publishing
 

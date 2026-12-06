@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>tunga social preview</title>
+<style>
+  @font-face{font-family:Inter;src:url('/fonts/Inter-Variable.ttf');font-weight:100 900}
+  @font-face{font-family:Space;src:url('/fonts/SpaceGrotesk-Variable.ttf');font-weight:300 700}
+  *{box-sizing:border-box;margin:0}
+  html,body{width:1200px;height:630px;overflow:hidden}
+  body{background:#f5f1e7;color:#18291e;font:400 22px/1.4 Inter,sans-serif;position:relative}
+  .copy{position:absolute;left:72px;top:64px;width:620px}
+  .wordmark{width:150px;display:block}
+  h1{margin-top:52px;font:700 88px/.92 Space,sans-serif;letter-spacing:-.055em}
+  h1 span{display:block}
+  h1 span:last-child{color:#076d1c}
+  p{margin-top:28px;font-size:24px;color:#47554a;max-width:26ch}
+  .sign{position:absolute;left:72px;bottom:52px;font:700 20px/1 Space,sans-serif;letter-spacing:-.01em}
+  .panel{position:absolute;right:46px;top:44px;width:430px;height:542px;background:#dcf35b;border-radius:8px}
+  .phone{position:absolute;width:236px;background:#202720;padding:7px;border-radius:30px;box-shadow:16px 24px 34px #17331f40}
+  .phone img{display:block;width:100%;border-radius:24px}
+  .a{right:232px;top:78px;transform:rotate(-6deg)}
+  .b{right:62px;top:128px;transform:rotate(5deg)}
+</style>
+</head>
+<body>
+  <div class="panel"></div>
+  <div class="copy">
+    <img class="wordmark" src="/public/brand/tunga-wordmark.svg" alt="">
+    <h1><span>Your money.</span><span>Your life.</span><span>Your control.</span></h1>
+    <p>Mobile money, bank accounts and cash, together on Android.</p>
+  </div>
+  <div class="sign">Made for money. Built for life.</div>
+  <span class="phone a"><img src="/screenshots/home.png" alt=""></span>
+  <span class="phone b"><img src="/screenshots/to-spend.png" alt=""></span>
+  <script>
+    Promise.all([document.fonts.ready, ...Array.from(document.images, image => image.decode())])
+      .then(() => { document.documentElement.dataset.ready = 'true' })
+  </script>
+</body>
+</html>

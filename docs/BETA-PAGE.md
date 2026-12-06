@@ -9,10 +9,11 @@ Campaign line: **Life is more than money.** Signature: **Made for money. Built f
 | Part | File | Notes |
 |---|---|---|
 | HTML entry and metadata | `beta/index.html` | Title, description, canonical, Open Graph and Twitter tags with absolute URLs, so WhatsApp previews work without `VITE_SITE_URL`. |
-| Page | `src/beta/BetaPage.tsx` | Ten sections, in reading order. Imports the shared `styles.css` and its own `beta.css`. |
-| Copy and figures | `src/beta/content.ts` | Screenshot alt text, the story's example month, the To spend example, privacy points, expectations and FAQ. |
-| Motion | `src/beta/motion.ts` | One IntersectionObserver for reveals, plus the story board, the ledger sequence and the small-screen join bar. |
-| Styles | `src/beta/beta.css` | Spacing scale, motion tokens, annotation language, section layouts and mobile recomposition. |
+| Page | `src/beta/BetaPage.tsx` | Ten sections, in reading order. Imports the shared `styles.css` and `editorial.css`, and its own `beta.css`. |
+| Copy and figures | `src/beta/content.ts` | Privacy points, expectations and FAQ. Alt text comes from `src/content.ts`; the example month and the To spend example come from `src/money.ts`; chapter names and titles from `src/pillars.ts`. All are shared with the homepage. |
+| To spend ledger | `src/ToSpendLedger.tsx` | The illustrative breakdown, shared with the homepage's To spend section. |
+| Motion | `src/reveal.ts`, `src/beta/motion.ts` | `reveal.ts` (shared with the homepage) arms reveals and plays the ledger sequence; `motion.ts` adds the story board and the small-screen join bar. |
+| Styles | `src/editorial.css`, `src/beta/beta.css` | `editorial.css` (shared): spacing scale, motion tokens, annotation language, device frame, reveals, ledger. `beta.css`: section layouts and mobile recomposition. |
 | Form | `src/BetaForm.tsx`, `src/enrollment.ts` | The visible form at `/beta/#join`, and `BetaFormDefinition`, a hidden static copy of its fields on the homepage for Netlify's form detection. The homepage `#beta` section shows a large button to `/beta/`. |
 | Shared UI | `src/ui.tsx` | `Icon`, `Wordmark` and `betaPath`, moved out of `App.tsx`. |
 | Build | `vite.config.mjs`, `scripts/build.mjs` | Two Vite inputs. The build prerenders `dist/beta/index.html` with `renderBeta()` from `src/entry-server.tsx`. |
@@ -39,7 +40,7 @@ Server-side, Netlify applies its own spam filtering and the honeypot. It doesn't
 
 ## Screenshot inventory
 
-All screenshots are real 1080 × 2160 captures of the app with sample data. Sources are in `screenshots/`. To spend, Budgets and Goals were copied from the app repository's `playstore/screenshots/` (15, 16 and 17).
+All screenshots are real 1080 × 2160 captures of the app with sample data, copied from the app repository's `playstore/screenshots/` (December 2026 set), so they share one set of demo data. Sources are in `screenshots/`.
 
 | Screenshot | Shows | Used in |
 |---|---|---|
@@ -47,15 +48,15 @@ All screenshots are real 1080 × 2160 captures of the app with sample data. Sour
 | `to-spend` | Safe to spend RWF 182,000 and how it adds up | The realization, cropped to the breakdown |
 | `activity` | Month calendar and recorded transactions | Meet tunga (left) |
 | `insights` | Money in and out for the month | Meet tunga (right) |
-| `accounts` | MoMo, cash, current account, savings: RWF 5,680,500 | Chapter A, Clarity |
-| `pay` | Sending RWF 15,000 from MoMo to Aline M. | Chapter B, Convenience (front) |
-| `beneficiaries` | Saved MTN MoMo recipients | Chapter B (behind) |
-| `planned-payments` | RWF 115,000 due in November | Chapter C, Confidence (front), and the source of its timeline |
-| `budgets` | Essential and discretionary budgets | Chapter C (behind) |
-| `goals` | Emergency fund, new laptop, school fees | Chapter D, Progress (front), and the source of its close-up |
-| `loans` | Car loan, 25% repaid, next payment 16 Dec | Chapter D (behind), and the timeline's last item |
+| `accounts` | MoMo, cash, current account, savings: RWF 3,330,500 | Chapter A, Clarity, and the source of its tags |
+| `planned-payments` | RWF 115,000 due in November | Chapter B, Confidence (front), and the source of its timeline |
+| `budgets` | Essential and discretionary budgets | Chapter B (behind) |
+| `goals` | Emergency fund, new laptop, school fees | Chapter C, Progress (front), and the source of its close-up |
+| `loans` | Car loan, 50% repaid, next payment 17 Dec | Chapter C (behind), and the timeline's last item |
+| `pay` | Sending RWF 15,000 from MoMo to Aline M. | Chapter D, Convenience (front) |
+| `beneficiaries` | Saved MTN MoMo recipients | Chapter D (behind) |
 | `transaction` | Payment details for a grocery payment | Privacy |
-| `planned-month`, `onboarding-*` | Not used | — |
+| `planned-month` | Month view of planned payments | Homepage gallery only |
 
 There's no screenshot of an expected-income entry or a merchant QR scan, so the page describes those features without picturing them.
 
@@ -67,17 +68,17 @@ Overlays are styled so they can't be mistaken for the app's interface:
 - `.annot`: lime notes with an ink border and offset shadow, describing a screen.
 - `.hl`: lime-and-ink outlines over a real screenshot, which is never edited.
 - `.example-label`: a dashed pill marking the To spend example as illustrative.
-- The Chapter D close-up carries a "Close-up" label.
+- The Chapter C (Progress) close-up carries a "Close-up" label.
 
 ## The To spend example
 
-The example follows `lib/insights/to_spend.dart` in the app: recorded balances, less reserved goal money, less planned payments still to pay, less what essential budgets still set aside, less the safety cushion. Expected income isn't counted.
+The example lives in `src/money.ts`, shared by both pages, and follows `lib/insights/to_spend.dart` in the app: recorded balances, less reserved goal money, less planned payments still to pay (overdue and due), less what essential budgets still set aside, less the safety cushion. Expected income isn't counted. The rows follow the app's order. A browser test checks that both pages show the same rows and that they add up.
 
 | Line | Amount |
 |---|---|
 | Recorded balances (bank 250,000 + MoMo 85,000 + cash 15,000) | RWF 350,000 |
+| Reserved savings (school fees) | − RWF 75,000 |
 | Upcoming commitments (rent 100,000, loan installment 40,000, electricity 10,000) | − RWF 150,000 |
-| Reserved savings | − RWF 75,000 |
 | Remaining essential budget (groceries) | − RWF 25,000 |
 | Safety cushion | − RWF 15,000 |
 | **Estimated available to spend** | **RWF 85,000** |
@@ -86,7 +87,7 @@ The story's tags use the same figures, so the narrative and the ledger agree.
 
 ## Motion storyboard
 
-The arc is uncertainty → understanding → clarity → confidence → action. Everything is CSS transitions and keyframes on `transform`, `opacity`, `clip-path`, `stroke-dashoffset` and a few background colours, plus a requestAnimationFrame counter. No animation library is used.
+The arc is uncertainty → understanding → clarity → confidence → progress → action. The chapters follow the four pillars in [docs/BRAND-POSITIONING.md](BRAND-POSITIONING.md): Clarity, Confidence, Progress, then Convenience, so payments arrive as an everyday convenience rather than the point of the product. The story's central question is no longer "how much do I have?" but "what can I confidently do with the money I have?" Everything is CSS transitions and keyframes on `transform`, `opacity`, `clip-path`, `stroke-dashoffset` and a few background colours, plus a requestAnimationFrame counter. No animation library is used.
 
 | Section | Trigger | Sequence |
 |---|---|---|
@@ -95,9 +96,9 @@ The arc is uncertainty → understanding → clarity → confidence → action. 
 | 03 Realization | Reveal | The counter starts at RWF 350,000. Every 700 ms a ledger row appears, its bar segment takes its colour, and the counter counts down (480 ms). The final step turns the available segment green and relabels the figure. The To spend crop rises 200 ms later. |
 | 04 Meet tunga | Reveal | The wordmark draws letter by letter (1200 ms), and its arrow mark arrives last. The Home screen rises through a clip mask (900 ms from 380 ms). Activity and Insights follow (650 ms). Highlights and notes land at 1500 and 1650 ms. |
 | 05 A Clarity | Reveal | Four account balances slide in, staggered, then the sum, then a highlight on the total in the real screen. |
-| 05 B Convenience | Reveal | Beneficiaries, then Pay sliding left to right. A line draws between them (900 ms) and a dot lands at the end. "You approve it in MTN MoMo" appears last. |
-| 05 C Confidence | Reveal | The timeline line draws, four real due dates appear in order, then Budgets and Planned payments rise. |
-| 05 D Progress | Reveal | Loans and Goals rise, then the close-up card, whose bar fills to 60% (1100 ms). |
+| 05 B Confidence | Reveal | The timeline line draws, four real due dates appear in order, then Budgets and Planned payments rise. |
+| 05 C Progress | Reveal | Loans and Goals rise, then the close-up card: the emergency fund fills to 60% (1100 ms), then the car loan to 50% repaid (from 900 ms). Both figures match the screenshots. |
+| 05 D Convenience | Reveal | Beneficiaries, then Pay sliding left to right. A line draws between them (900 ms) and a dot lands at the end. "You approve it in MTN MoMo" appears last. |
 | 06 Privacy | Reveal | A boundary draws around the phone (1300 ms), then the lock and the note appear. |
 | 07 Invitation | Reveal | Four expectations rise, staggered. |
 | 08 Enrollment | None | The section is plain on purpose. After confirmed success, a check mark draws (520 + 360 ms) and the message rises. |
@@ -143,10 +144,11 @@ The browser tests cover:
 - Links, and keyboard access to the skip link with a visible focus ring.
 - Validation, loading, a single submission, server-confirmed success, duplicates, and 500, 429 and offline failures.
 - The Netlify contract: one `beta-signups` form in each built page, with the Netlify attributes and exactly the submitted fields, and posts going to `/`.
-- Reduced motion, scroll reveals and the ledger result.
-- No horizontal overflow at 320, 360, 390, 768, 1024 and 1440.
+- Reduced motion, scroll reveals and the ledger result, on the homepage and /beta/.
+- That both pages show the same To spend rows, in the app's order, and that they add up.
+- No horizontal overflow at 320, 360, 390, 768, 1024 and 1440, on every page.
 - The mobile join bar.
-- Homepage and privacy policy regressions.
+- Homepage sections, hero picker and pillars; search and share metadata for every page; the About and Partners pages; privacy policy regressions.
 
 Set `CHROME_PATH` if Chrome isn't at a standard path.
 

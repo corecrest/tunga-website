@@ -1,6 +1,15 @@
 # tunga website
 
-A responsive, interactive landing page built with React, TypeScript, Vite, and CSS. The production build prerenders the page and React hydrates the interactive controls in the browser.
+A responsive, interactive website for tunga built with React, TypeScript, Vite, and CSS. The production build prerenders every page and React hydrates the interactive controls in the browser. Positioning and messaging rules are in [docs/BRAND-POSITIONING.md](docs/BRAND-POSITIONING.md).
+
+| Path | Source |
+|---|---|
+| `/` | `src/App.tsx` (homepage sections), copy in `src/content.ts` and `src/pillars.ts` |
+| `/beta/` | `beta/index.html`, `src/beta/` |
+| `/about/`, `/partners/` | `src/About.tsx`, `src/Partners.tsx` |
+| `/privacy-policy/` | `src/PrivacyPolicy.tsx` |
+
+`src/pages.ts` maps paths to pages. `scripts/build.mjs` prerenders each one with its own title, description and canonical URL. Shared pieces: the To spend example (`src/money.ts`, `src/ToSpendLedger.tsx`), scroll reveals (`src/reveal.ts`) and the editorial styles (`src/editorial.css`).
 
 ```sh
 npm ci
@@ -12,7 +21,7 @@ npm test
 
 `npm test` builds the site, then runs the unit tests and the headless Chrome tests in `tests/`. The browser tests need Chrome or Chromium; set `CHROME_PATH` if it isn't found.
 
-The production build is in `dist/`. The website uses local app screenshots, wordmarks, and fonts. The original screenshots are in `screenshots/`. Both pages show them as 360, 540 and 720 px WebP files from `public/screens/`, so each phone gets a size that suits its frame and the screen's density. After adding or changing a screenshot, or the beta share image template, run `npm run assets`.
+The production build is in `dist/`. The website uses local app screenshots, wordmarks, and fonts. The original screenshots are in `screenshots/`. Both pages show them as 360, 540 and 720 px WebP files from `public/screens/`, so each phone gets a size that suits its frame and the screen's density. The screenshots come from the app repository's `playstore/screenshots/`. After adding or changing a screenshot, or a share image template in `scripts/og/`, run `npm run assets`. It also renders both share images: `public/social-preview.png` (homepage) and `public/beta-social.png`.
 
 ## Fonts
 
@@ -24,7 +33,7 @@ To rebuild the subsets after changing a font or needing more characters, install
 
 Copy `.env.example` to `.env.local` and set the confirmed public site URL, Android distribution destination and support URL. The default Android action label is **Get tunga for Android**. Use **Download Android APK** when linking to a verified APK release. Rebuild after updating these values.
 
-While launch destinations are pending, the primary actions lead to the setup explanation and screenshot gallery. Test the social preview at the published URL once the public domain is set. See [the website brief](docs/WEBSITE-BRIEF.md) for launch checks.
+While no download destination is set, the primary actions are **Join the beta**, leading to `/beta/`. Once `VITE_ANDROID_DOWNLOAD_URL` is set, they become the download action. Test the social preview at the published URL once the public domain is set. See [the website brief](docs/WEBSITE-BRIEF.md) for launch checks.
 
 ## Run in Docker
 
@@ -40,13 +49,13 @@ The final image serves only the compiled site through unprivileged NGINX. Compos
 
 ## Beta campaign page
 
-`/beta/` is the story-led enrollment page for the Android beta. It has its own HTML entry (`beta/index.html`) with absolute canonical and share URLs, and the build prerenders it to `dist/beta/index.html`. The homepage's **Join the beta** links point to it. The homepage `#beta` section keeps its anchor for existing links and now shows a large **Join the beta** button to `/beta/` instead of a form.
+`/beta/` is the story-led enrollment page for the Android beta. It has its own HTML entry (`beta/index.html`) with absolute canonical and share URLs, and the build prerenders it to `dist/beta/index.html`. The homepage's **Join the beta** links point to it. The homepage closing section keeps the `#beta` anchor for existing links and shows a large **Join the beta** button to `/beta/`, with the hidden Netlify form definition.
 
 See [the beta page notes](docs/BETA-PAGE.md) for the architecture, screenshot inventory, motion storyboard and open items.
 
 ## Android app privacy policy
 
-The build prerenders the policy at `dist/privacy-policy/index.html`, and the container serves it at `/privacy-policy`.
+The build prerenders the policy at `dist/privacy-policy/index.html`. Its canonical URL is `/privacy-policy/`; `/privacy-policy` redirects there.
 
 The production site is https://tunga.corecrest.tech and is hosted on Netlify. Use https://tunga.corecrest.tech/privacy-policy in the APK and Google Play Console.
 
