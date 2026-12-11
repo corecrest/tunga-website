@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { checkEmail, emailName, formName, honeypotName, maxEmailLength, rememberEnrollment, submitEnrollment, wasEnrolledHere, type EmailProblem } from './enrollment'
+import { checkEmail, emailName, formName, honeypotName, maxEmailLength, refName, rememberEnrollment, submitEnrollment, wasEnrolledHere, type EmailProblem } from './enrollment'
+import { storedRef } from './referral'
 import { Icon } from './ui'
 
 type Status = 'idle' | 'invalid' | 'sending' | 'success' | 'duplicate' | 'network' | 'server' | 'rate-limited'
@@ -58,7 +59,7 @@ export default function BetaForm({ privacyHref, className = '' }: { privacyHref:
     try {
       if (await wasEnrolledHere(email)) return setStatus('duplicate')
       if (navigator.onLine === false) return setStatus('network')
-      const result = await submitEnrollment(email, String(data.get(honeypotName) ?? ''))
+      const result = await submitEnrollment(email, String(data.get(honeypotName) ?? ''), fetch, storedRef())
       if (result === 'success') await rememberEnrollment(email)
       setStatus(result)
     } finally {
@@ -87,6 +88,7 @@ export default function BetaForm({ privacyHref, className = '' }: { privacyHref:
   const message = problem ? null : failures[status]
   return <form ref={form} name={formName} method="POST" data-netlify="true" netlify-honeypot={honeypotName} onSubmit={submit} className={['beta-form', className].filter(Boolean).join(' ')} data-status={status}>
     <input type="hidden" name="form-name" value={formName} />
+    <input type="hidden" name={refName} defaultValue="" />
     <p hidden><label>Leave this field empty <input name={honeypotName} autoComplete="off" tabIndex={-1} /></label></p>
     <label htmlFor="beta-email">Email address</label>
     <input
@@ -115,5 +117,6 @@ export function BetaFormDefinition() {
     <input type="hidden" name="form-name" value={formName} />
     <input name={honeypotName} tabIndex={-1} autoComplete="off" />
     <input name={emailName} type="email" tabIndex={-1} autoComplete="off" />
+    <input type="hidden" name={refName} />
   </form>
 }

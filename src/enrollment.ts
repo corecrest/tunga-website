@@ -8,6 +8,7 @@
 export const formName = 'beta-signups'
 export const honeypotName = 'bot-field'
 export const emailName = 'email'
+export const refName = 'ref'
 export const maxEmailLength = 254
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -28,17 +29,18 @@ export function checkEmail(value: string): EmailProblem | null {
 
 export type SubmitResult = 'success' | 'network' | 'server' | 'rate-limited'
 
-export function encodeSubmission(email: string, honeypot = '') {
-  return new URLSearchParams({ 'form-name': formName, [honeypotName]: honeypot, [emailName]: normalizeEmail(email) }).toString()
+/** `ref` is where the visitor's link was shared, such as whatsapp, or empty. */
+export function encodeSubmission(email: string, honeypot = '', ref = '') {
+  return new URLSearchParams({ 'form-name': formName, [honeypotName]: honeypot, [emailName]: normalizeEmail(email), [refName]: ref }).toString()
 }
 
-export async function submitEnrollment(email: string, honeypot = '', send: typeof fetch = fetch): Promise<SubmitResult> {
+export async function submitEnrollment(email: string, honeypot = '', send: typeof fetch = fetch, ref = ''): Promise<SubmitResult> {
   let response: Response
   try {
     response = await send('/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: encodeSubmission(email, honeypot),
+      body: encodeSubmission(email, honeypot, ref),
     })
   } catch {
     return 'network'

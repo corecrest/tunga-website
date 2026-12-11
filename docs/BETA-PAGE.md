@@ -34,6 +34,7 @@ With JavaScript, the form:
 - Marks the button `aria-disabled` while sending and ignores further submits, so only one request goes out.
 - Shows success only after a 2xx from Netlify, then moves focus to the confirmation heading.
 - Treats a rejected fetch or an offline browser as a network failure, a 429 as rate limiting, and any other status as a server failure. In each case the email stays in the field.
+- Sends where the visitor's link was shared, from `?ref=` on any page they arrived on in that tab (see the README), as the `ref` field; empty otherwise. The privacy notice under the form says so.
 - Recognises a repeat signup from the same browser. Netlify Forms can't report duplicates, so the browser keeps a SHA-256 hash of each address it enrolled (`localStorage`, key `tunga-beta-enrolled`) and shows "You're already on the list." without sending again.
 
 Server-side, Netlify applies its own spam filtering and the honeypot. It doesn't validate the email format or deduplicate, so the submission list can contain repeats or malformed entries from scripted posts. Clean the list before sending invitations.

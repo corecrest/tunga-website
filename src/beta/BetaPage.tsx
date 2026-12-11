@@ -300,7 +300,7 @@ function Enroll() {
       <BetaForm privacyHref="#beta-privacy" />
       <div className="bx-notice" id="beta-privacy">
         <h3>How we handle your email</h3>
-        <p>When you join, we receive the email address you enter. The form is processed and stored by Netlify, which hosts this website, and may include technical details such as your IP address.</p>
+        <p>When you join, we receive the email address you enter and, if you arrived through a link that says where it was shared (such as WhatsApp), that source. The form is processed and stored by Netlify, which hosts this website, and may include technical details such as your IP address.</p>
         <p>We’ll use your email to contact you about the tunga Android beta, including your invitation or access instructions.</p>
         <p>This browser also keeps a one-way code made from your email, not the address itself, so it can tell you if you’ve already joined.</p>
         <p>To have your email removed, write to <a href="mailto:info@corecrest.tech">info@corecrest.tech</a>. The <a href={privacyPolicyPath}>app privacy policy</a> covers the tunga app itself.</p>

@@ -22,6 +22,8 @@ test('encodes the Netlify form fields with the honeypot and a normalized email',
   assert.equal(body.get('form-name'), 'beta-signups')
   assert.equal(body.get('bot-field'), '')
   assert.equal(body.get('email'), 'name@example.com')
+  assert.equal(body.get('ref'), '')
+  assert.equal(new URLSearchParams(encodeSubmission('a@b.co', '', 'whatsapp')).get('ref'), 'whatsapp')
 })
 
 test('maps responses to enrollment results', async () => {

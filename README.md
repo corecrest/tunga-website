@@ -65,6 +65,8 @@ The signup form uses Netlify Forms. The visible form is on `/beta/`. Netlify det
 
 For Netlify, use `npm run build` as the build command and `dist` as the publish directory. Form detection must be enabled before deploying this change. After deployment, check that `beta-signups` appears under **Forms** in Netlify, submit a test signup, and confirm it appears there. Invitations are sent separately by the operator.
 
+**Where signups come from.** Add `?ref=` to a shared link, such as `https://tunga.corecrest.tech/?ref=whatsapp` or `/beta/?ref=instagram`. The site keeps the value for that browser tab (`sessionStorage`, key `tunga-ref`) and takes it out of the address bar, so a link copied onward doesn't carry it. A signup in that tab then sends it as the `ref` field, shown beside the email in Netlify's submissions. Values are lowercased and cut to letters, digits, `-` and `_`, up to 40 characters. This counts signups by source, not visits: the site has no analytics. The code is `src/referral.ts`.
+
 Netlify processes submissions on its hosted deploys; `npm run dev`, `npm run preview`, and the standalone Docker site do not provide Netlify Forms handling.
 
 ### Legacy Docker signup storage

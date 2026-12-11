@@ -172,6 +172,7 @@ describe('enrollment form', () => {
     assert.equal(body.get('form-name'), 'beta-signups')
     assert.equal(body.get('email'), 'new.person@example.com')
     assert.equal(body.get('bot-field'), '')
+    assert.equal(body.get('ref'), '', 'no ref without a shared link')
 
     // The same address again, from this browser, is recognised without a new submission.
     await page.goto(`${server.url}/beta/`)
@@ -194,6 +195,16 @@ describe('enrollment form', () => {
       await page.close()
     })
   }
+
+  test('says where a shared link came from, after moving from the homepage', async () => {
+    const { page, backend } = await openWithBackend('/?ref=WhatsApp%20Status')
+    assert.equal(await page.evaluate(`location.pathname + location.search`), '/', 'ref is taken out of the address bar')
+    await page.goto(`${server.url}/beta/`)
+    await fillAndSubmit(page, 'shared@example.com')
+    await page.waitFor(`!!document.querySelector('.enroll-done')`)
+    assert.equal(new URLSearchParams(backend.posts[0]).get('ref'), 'whatsappstatus')
+    await page.close()
+  })
 
   test('matches the Netlify form registered in the static HTML', async () => {
     // What Netlify parses at deploy: every beta-signups form in the built pages.
