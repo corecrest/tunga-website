@@ -1,7 +1,8 @@
 // Where a visitor's link was shared, from `?ref=` (such as ?ref=whatsapp), so
-// a beta signup can say where it came from. It's kept for this tab only, so it
-// survives moving from / to /beta/, and taken out of the address bar so a link
-// copied onward doesn't carry it. Nothing else is recorded about the visit.
+// beta enrollment events (../track.ts) can say where they came from. It's kept
+// for this tab only, so it survives moving from / to /beta/, and taken out of
+// the address bar so a link copied onward doesn't carry it. Nothing else is
+// recorded about the visit.
 
 const storageKey = 'tunga-ref'
 

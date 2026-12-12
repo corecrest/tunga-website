@@ -1,6 +1,6 @@
 # Beta campaign page (`/beta/`)
 
-A story-led enrollment page for the tunga Android beta. It moves the visitor from a familiar money moment to the idea behind To spend, introduces tunga as the resolution, and ends at a one-field enrollment form.
+A story-led enrollment page for the tunga Android beta. It moves the visitor from a familiar money moment to the idea behind To spend, introduces tunga as the resolution, and ends at two steps to join the Google Play closed test.
 
 Campaign line: **Life is more than money.** Signature: **Made for money. Built for life.**
 
@@ -14,7 +14,7 @@ Campaign line: **Life is more than money.** Signature: **Made for money. Built f
 | To spend ledger | `src/ToSpendLedger.tsx` | The illustrative breakdown, shared with the homepage's To spend section. |
 | Motion | `src/reveal.ts`, `src/beta/motion.ts` | `reveal.ts` (shared with the homepage) arms reveals and plays the ledger sequence; `motion.ts` adds the story board and the small-screen join bar. |
 | Styles | `src/editorial.css`, `src/beta/beta.css` | `editorial.css` (shared): spacing scale, motion tokens, annotation language, device frame, reveals, ledger. `beta.css`: section layouts and mobile recomposition. |
-| Form | `src/BetaForm.tsx`, `src/enrollment.ts` | The visible form at `/beta/#join`, and `BetaFormDefinition`, a hidden static copy of its fields on the homepage for Netlify's form detection. The homepage `#beta` section shows a large button to `/beta/`. |
+| Enrollment | `src/beta/Enrollment.tsx`, `src/beta/journey.ts`, `src/track.ts` | The two steps at `/beta/#join`, their Google links, in-app browser detection and the optional enrollment events. The homepage `#beta` section shows a large button to `/beta/`. |
 | Shared UI | `src/ui.tsx` | `Icon`, `Wordmark` and `betaPath`, moved out of `App.tsx`. |
 | Build | `vite.config.mjs`, `scripts/build.mjs` | Two Vite inputs. The build prerenders `dist/beta/index.html` with `renderBeta()` from `src/entry-server.tsx`. |
 | Assets | `scripts/make-assets.mjs` | `npm run assets` writes 360, 540 and 720 px WebP screenshots to `public/screens/` for both pages, used through `screenImage()` in `src/ui.tsx`, and renders `public/beta-social.png` from `scripts/og/beta-social.html`. |
@@ -25,28 +25,16 @@ Netlify serves `/beta/` from `dist/beta/index.html`, and the NGINX container's `
 
 ### Enrollment
 
-The form keeps the existing Netlify Forms backend: the `beta-signups` form, its `form-name` field, the `bot-field` honeypot and a URL-encoded POST to `/`. Netlify detects forms in the static HTML at deploy. Its documentation shows the `fetch("/")` pattern but doesn't say explicitly that a form only in a subfolder page is detected. So the homepage, where the form always lived and where submissions post, keeps a hidden static copy (`BetaFormDefinition`, the pattern Netlify documents for JavaScript-submitted forms), and `/beta/` has the visible form. Field names come from `src/enrollment.ts`, and a test checks that both built pages declare exactly the fields the script sends. Without JavaScript, the form posts natively with the browser's own email validation.
+`/beta/#join` has no form. It shows two numbered steps together, which both happen on Google with one Google account:
 
-With JavaScript, the form:
-
-- Trims and lowercases the email, as the legacy signup API did, and checks it against the same pattern and the 254-character limit.
-- Shows a validation message under the field, with `aria-invalid`, and moves focus to the field.
-- Marks the button `aria-disabled` while sending and ignores further submits, so only one request goes out.
-- Moves on to step 2 only after a 2xx from Netlify, then moves focus to that step's heading.
-- Treats a rejected fetch or an offline browser as a network failure, a 429 as rate limiting, and any other status as a server failure. In each case the email stays in the field.
-- Sends where the visitor's link was shared, from `?ref=` on any page they arrived on in that tab (see the README), as the `ref` field; empty otherwise. The privacy notice under the form says so.
-- Recognises a repeat signup from the same browser. Netlify Forms can't report duplicates, so the browser keeps a SHA-256 hash of each address it enrolled (`localStorage`, key `tunga-beta-enrolled`) and moves to step 2, saying the email is already registered on this device, without sending again.
-
-After registration, the journey (`src/beta/Enrollment.tsx`, state in `src/beta/journey.ts`) continues on the same card:
-
-- **Step 2, install:** a welcome, the Google Play button (new tab) and the feedback channel (email, or private feedback in Google Play). The site can't see whether someone installed, and doesn't claim to.
-- A progress list beside the card (two columns on small screens) marks the current step with `aria-current="step"`; reached steps are buttons, and each step has a Back button. Progress survives reloads and return visits (`localStorage`, key `tunga-beta-journey`).
-- "Registered before? Continue to step 2" lets someone on a new device carry on, without claiming they registered. "Already testing tunga?" links straight to Google Play to download or update.
-- Inside Instagram, Facebook, TikTok and similar in-app browsers, where Google Play may not open or sign-in can be blocked, a notice suggests opening the page in the browser, with an Android "Open in Chrome" link and a copy button that keep the `ref` source.
-- "Having trouble?" covers a different Google account, Google Play not offering tunga yet, Google Play blocked inside apps, iPhone, and how to get help.
-- Each step's content rises in over 300 ms with a 60 ms stagger; with reduced motion, it appears without moving. Analytics events are described in the README.
-
-Server-side, Netlify applies its own spam filtering and the honeypot. It doesn't validate the email format or deduplicate, so the submission list can contain repeats or malformed entries from scripted posts. Clean the list before relying on it.
+- **01 Join the beta testers:** opens the beta testers group (Google Groups) in a new tab. An outlined button, because it's the prerequisite.
+- **02 Get tunga:** opens Google Play's closed-testing opt-in, where people accept the invitation and install. The solid, larger button: the main action.
+- Below them, **Already a beta tester? Download or update tunga** opens the Google Play listing, with "Free early access. No waiting list."
+- The section copy says to use the same Google account for both steps, and names neither Google Groups nor an email. The site can't see membership, the opt-in or installs, and doesn't claim to.
+- **Having trouble installing tunga?** (collapsible) covers checking group membership, using one account, accepting the invitation, Google's delay in recognising new members, and in-app browsers.
+- Inside TikTok, Instagram, Facebook and similar in-app browsers, where Google sign-in can fail, a notice suggests opening the page in the browser, with an Android "Open in Chrome" link and a copy button that keep the `ref` source.
+- The privacy notice (`#beta-privacy`) explains that the page asks for no email, that joining and installing happen on Google's services, and that the group's managers can see members' names and email addresses.
+- Events and referral attribution are described in the README.
 
 ## Screenshot inventory
 
@@ -111,7 +99,7 @@ The arc is uncertainty → understanding → clarity → confidence → progress
 | 05 D Convenience | Reveal | Beneficiaries, then Pay sliding left to right. A line draws between them (900 ms) and a dot lands at the end. "You approve it in MTN MoMo" appears last. |
 | 06 Privacy | Reveal | A boundary draws around the phone (1300 ms), then the lock and the note appear. |
 | 07 Invitation | Reveal | Four expectations rise, staggered. |
-| 08 Enrollment | None | The section is plain on purpose. After confirmed success, a check mark draws (520 + 360 ms) and the message rises. |
+| 08 Enrollment | Reveal | The two steps rise in turn (one stagger apart), then the dashed line joining 01 to 02 draws down. |
 | 10 Closing | Reveal | The light wordmark draws. |
 
 ### Motion tokens
@@ -134,26 +122,24 @@ Reveal threshold: an element is armed only if its top is below 92% of the viewpo
 
 - The prerendered HTML shows every element in its final state. JavaScript only hides elements that are still below the fold, so nothing visible ever disappears and nothing waits for an animation.
 - Under `prefers-reduced-motion: reduce`, nothing is armed, the existing global rule stops CSS animation, and the hero's decorative tags are removed. The story board still follows the reading position, without transitions.
-- Without IntersectionObserver or JavaScript, the page is static and complete. The story board shows its full collage, and the form posts natively.
+- Without IntersectionObserver or JavaScript, the page is static and complete. The story board shows its full collage, and the enrollment links work as plain links.
 - Hover effects are gated by `(hover: hover)`. Smooth anchor scrolling uses the existing `scroll-behavior` and is turned off under reduced motion.
-- On small screens, the story tags appear inline under each moment instead of a sticky board. Meet tunga shows one phone, and the chapters stack copy first. A fixed Join the beta bar appears once the hero has scrolled away and hides over the form, the closing and the footer. It's `inert` while hidden.
+- On small screens, the story tags appear inline under each moment instead of a sticky board. Meet tunga shows one phone, and the chapters stack copy first. A fixed Join the beta bar appears once the hero has scrolled away and hides over the enrollment section, the closing and the footer. It's `inert` while hidden.
 
 ## Testing
 
 ```sh
-npm test            # build, then unit and browser tests
-npm run test:unit   # enrollment logic only
+npm test            # build, then the browser tests
 ```
 
-`tests/enrollment.test.mjs` covers normalization, validation, encoding and response mapping. `tests/browser.test.mjs` drives headless Chrome through `scripts/chrome.mjs`, a dependency-free DevTools Protocol client, against `dist/`. Form posts are intercepted in Chrome, so nothing reaches Netlify.
+`tests/browser.test.mjs` drives headless Chrome through `scripts/chrome.mjs`, a dependency-free DevTools Protocol client, against `dist/`. Each test page gets its own browser storage. Links to Google are kept from opening.
 
 The browser tests cover:
 
-- Prerendered content, metadata and Netlify attributes.
-- Heading order, labels, alt text, landmarks and duplicate IDs.
+- Prerendered content and metadata, no outdated waiting-list or registration wording, and no form on /beta/ or the homepage.
+- Heading order, alt text, landmarks and duplicate IDs.
 - Links, and keyboard access to the skip link with a visible focus ring.
-- Validation, loading, a single submission, server-confirmed success, duplicates, and 500, 429 and offline failures.
-- The Netlify contract: one `beta-signups` form in each built page, with the Netlify attributes and exactly the submitted fields, and posts going to `/`.
+- Enrollment: both steps in order with the exact Google URLs, new tabs, the existing-tester link, the four events with the `ref` source (also carried from the homepage), nothing sent outside the site, the troubleshooting content, the in-app browser notice, and buttons that fit at 320, 390 and 768 px.
 - Reduced motion, scroll reveals and the ledger result, on the homepage and /beta/.
 - That both pages show the same To spend rows, in the app's order, and that they add up.
 - No horizontal overflow at 320, 360, 390, 768, 1024 and 1440, on every page.
@@ -164,7 +150,8 @@ Set `CHROME_PATH` if Chrome isn't at a standard path.
 
 ## Open items
 
-- **Before launch:** submit one real signup on the deployed site and confirm it appears under Forms → `beta-signups` in Netlify.
-- **Beta distribution:** a Google Play closed test. Registered Google Play emails need tester access in Play Console before Google Play offers them tunga.
-- **Data handling:** the signup notice says Netlify processes and stores submissions and *may* record technical details such as the IP address, and that removal requests go to info@corecrest.tech. Confirm both with the operator, and decide on a retention period before stating one.
+- **Before relying on it:** go through both steps with a Google account that isn't already a tester, on an Android phone, and confirm Google Play offers tunga.
+- **Beta distribution:** the closed testing track in Play Console must list the `tunga-beta-testers` group as its testers, and the group must let anyone join without approval.
+- **Data handling:** the privacy notice says the group's managers can see members' names and email addresses and use them only to run the beta. Confirm both with the operator.
+- **Attribution:** `?ref=` sources are recorded only once an analytics site is configured (see the README). Past signups with their sources stay in Netlify under Forms → `beta-signups`.
 - **Fonts:** resolved. The site now loads versioned WOFF2 subsets (about 125 KB in total), preloaded and cached for a year; see the README.
