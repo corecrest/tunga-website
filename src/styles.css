@@ -31,6 +31,7 @@ h1,h2 {letter-spacing:-.04em}
 h2 {font-size:clamp(2.55rem,6vw,5.15rem)}
 h3 {font-size:clamp(1.15rem,2vw,1.55rem);letter-spacing:-.025em}
 em {font-style:normal;color:var(--green)}
+.visually-hidden {position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .skip {position:fixed;left:12px;top:12px;z-index:5;background:var(--lime);color:var(--forest);padding:12px 16px;transform:translateY(-150%)}
 .skip:focus {transform:none}
 .header {border-bottom:1px solid var(--ink);position:relative;z-index:2}
@@ -292,7 +293,7 @@ body:has(dialog[open]) {overflow:hidden}
 .page-actions {margin-top:36px}
 .beta-cta {justify-self:end;min-height:clamp(72px,8vw,96px);padding:16px clamp(28px,3vw,40px) 16px clamp(32px,3.4vw,48px);gap:clamp(16px,2vw,28px);font:700 clamp(1.35rem,2.6vw,2.1rem)/1.1 Space,"Space Fallback",sans-serif;letter-spacing:-.025em}
 .beta-cta svg {width:clamp(26px,2.6vw,36px);height:clamp(26px,2.6vw,36px)}
-.beta-form,.enroll-done {background:var(--paper);border:1px solid var(--ink);box-shadow:5px 6px 0 var(--forest);padding:clamp(15px,3vw,27px);display:grid;gap:9px;justify-items:start}
+.beta-form {background:var(--paper);border:1px solid var(--ink);box-shadow:5px 6px 0 var(--forest);padding:clamp(15px,3vw,27px);display:grid;gap:9px;justify-items:start}
 .beta-form label {font-weight:700}
 .beta-form input {width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--ink);border-radius:5px;background:var(--cream);color:var(--ink);font:inherit;font-size:max(16px,1rem)}
 .beta-form input::placeholder {color:#6f7a70}
@@ -307,18 +308,9 @@ body:has(dialog[open]) {overflow:hidden}
 .enroll-spinner {width:18px;height:18px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:enroll-spin 700ms linear infinite}
 @keyframes enroll-spin {to{transform:rotate(1turn)}}
 .text-link {background:none;border:0;padding:0;cursor:pointer;color:inherit;text-decoration:none}
-.enroll-done {justify-items:start;gap:10px}
-.enroll-done h3 {font-size:clamp(1.6rem,3vw,2.1rem);outline-offset:6px}
-.enroll-done p {color:var(--muted);max-width:42ch}
-.enroll-done .text-link {font-size:.92rem;color:var(--green)}
-.enroll-done .text-link svg {width:18px;height:18px}
-.enroll-wordmark {width:74px;height:auto}
 .enroll-check {width:52px;height:52px;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .enroll-check circle {stroke:var(--green);stroke-width:2;fill:var(--lime);stroke-dasharray:151;animation:enroll-draw 520ms var(--ease) both}
 .enroll-check path {stroke:var(--forest);stroke-width:3;stroke-dasharray:32;animation:enroll-draw 360ms var(--ease) 300ms both}
-.enroll-done > :not(svg) {animation:enroll-rise 360ms var(--ease) both}
-.enroll-done > h3 {animation-delay:120ms}
-.enroll-done > p,.enroll-done > button {animation-delay:180ms}
 @keyframes enroll-draw {from{stroke-dashoffset:var(--dash,151)}}
 .enroll-check path {--dash:32}
 @keyframes enroll-rise {from{opacity:0;transform:translateY(8px)}}

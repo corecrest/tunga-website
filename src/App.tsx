@@ -358,7 +358,7 @@ function Closing() {
       <div>
         <h2 id="closing-title">Made for money. Built for life.</h2>
         <p>Understand your money. Stay ahead of your commitments. Make room for what matters.</p>
-        {!download && <p className="closing-note">tunga is in beta on Android. Join to hear when you can try it, and help shape what comes next.</p>}
+        {!download && <p className="closing-note">tunga is in beta on Android. Join the beta to try it now, and help shape what comes next.</p>}
       </div>
       <a className="button beta-cta" href={primary.href}>{primary.label}<Icon name={primary.icon} /></a>
       <BetaFormDefinition />

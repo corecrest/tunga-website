@@ -67,7 +67,9 @@ export async function launch() {
   })
 
   async function newPage({ width = 1440, height = 900, mobile = false, reducedMotion = false } = {}) {
-    const { targetId } = await send('Target.createTarget', { url: 'about:blank' })
+    // Each page gets its own storage, like a fresh visitor.
+    const { browserContextId } = await send('Target.createBrowserContext')
+    const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId })
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
     const call = (method, params) => send(method, params, sessionId)
     await call('Page.enable')
@@ -117,7 +119,10 @@ export async function launch() {
         const { data } = await call('Page.captureScreenshot', params)
         return Buffer.from(data, 'base64')
       },
-      async close() { await send('Target.closeTarget', { targetId }) },
+      async close() {
+        await send('Target.closeTarget', { targetId })
+        await send('Target.disposeBrowserContext', { browserContextId }).catch(() => {})
+      },
     }
   }
 

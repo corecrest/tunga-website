@@ -17,28 +17,26 @@ const failures: Partial<Record<Status, string>> = {
   'rate-limited': 'Too many attempts. Wait a minute, then try again.',
 }
 
+/** A registration Netlify confirmed, or an email this browser already registered. */
+export type Registered = 'success' | 'duplicate'
+
 /**
- * The one beta enrollment form, used on the homepage and on /beta/. It
- * submits to Netlify Forms and shows success only after Netlify confirms it.
- * Without JavaScript, the form posts natively with the browser's own checks.
+ * The beta registration form, step 1 of the enrollment on /beta/. It submits
+ * to Netlify Forms and calls `onRegistered` only after Netlify confirms it, or
+ * when this browser already registered the address. Without JavaScript, the
+ * form posts natively with the browser's own checks.
  */
-export default function BetaForm({ privacyHref, className = '' }: { privacyHref: string; className?: string }) {
+export default function BetaForm({ privacyHref, onRegistered, className = '' }: { privacyHref: string; onRegistered: (result: Registered) => void; className?: string }) {
   const [status, setStatus] = useState<Status>('idle')
   const [problem, setProblem] = useState<EmailProblem | null>(null)
   const sending = useRef(false)
   const form = useRef<HTMLFormElement>(null)
   const input = useRef<HTMLInputElement>(null)
-  const heading = useRef<HTMLHeadingElement>(null)
-  const done = status === 'success' || status === 'duplicate'
 
   useEffect(() => {
     // With JavaScript, validation messages are shown in the page instead of browser bubbles.
     if (form.current) form.current.noValidate = true
   }, [])
-
-  useEffect(() => {
-    if (done) heading.current?.focus()
-  }, [done])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -56,33 +54,19 @@ export default function BetaForm({ privacyHref, className = '' }: { privacyHref:
     sending.current = true
     setProblem(null)
     setStatus('sending')
+    let result: Status = 'server'
     try {
-      if (await wasEnrolledHere(email)) return setStatus('duplicate')
-      if (navigator.onLine === false) return setStatus('network')
-      const result = await submitEnrollment(email, String(data.get(honeypotName) ?? ''), fetch, storedRef())
-      if (result === 'success') await rememberEnrollment(email)
-      setStatus(result)
+      if (await wasEnrolledHere(email)) result = 'duplicate'
+      else if (navigator.onLine === false) result = 'network'
+      else {
+        result = await submitEnrollment(email, String(data.get(honeypotName) ?? ''), fetch, storedRef())
+        if (result === 'success') await rememberEnrollment(email)
+      }
     } finally {
       sending.current = false
+      setStatus(result === 'success' || result === 'duplicate' ? 'idle' : result)
     }
-  }
-
-  function reset() {
-    setStatus('idle')
-    requestAnimationFrame(() => input.current?.focus())
-  }
-
-  if (done) {
-    const repeat = status === 'duplicate'
-    return <div className={['enroll-done', className].filter(Boolean).join(' ')} data-status={status}>
-      <svg className="enroll-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="m15 27 7 7 15-16" /></svg>
-      <img className="enroll-wordmark" src="/brand/tunga-wordmark.svg" alt="" width="92" height="35" />
-      <h3 ref={heading} tabIndex={-1}>{repeat ? 'You’re already on the list.' : 'You’re on the list.'}</h3>
-      <p role="status">{repeat
-        ? 'This email has already joined the tunga beta on this device. We’ll be in touch with information about accessing the Android app.'
-        : 'Thanks for joining the tunga beta. We’ll be in touch with information about accessing the Android app.'}</p>
-      <button type="button" className="text-link" onClick={reset}>Use a different email <Icon name="back" /></button>
-    </div>
+    if (result === 'success' || result === 'duplicate') onRegistered(result)
   }
 
   const message = problem ? null : failures[status]
@@ -90,19 +74,20 @@ export default function BetaForm({ privacyHref, className = '' }: { privacyHref:
     <input type="hidden" name="form-name" value={formName} />
     <input type="hidden" name={refName} defaultValue="" />
     <p hidden><label>Leave this field empty <input name={honeypotName} autoComplete="off" tabIndex={-1} /></label></p>
-    <label htmlFor="beta-email">Email address</label>
+    <label htmlFor="beta-email">Your Google Play email</label>
+    <p id="beta-email-hint" className="enroll-hint">The Google account you use in the Play Store on your Android phone. Use the same account in every step.</p>
     <input
       ref={input} id="beta-email" name={emailName} type="email" inputMode="email" autoComplete="email" autoCapitalize="none"
       spellCheck={false} enterKeyHint="send" maxLength={maxEmailLength} required placeholder="name@example.com"
-      aria-invalid={problem ? true : undefined} aria-describedby={problem ? 'beta-email-error beta-email-use' : 'beta-email-use'}
+      aria-invalid={problem ? true : undefined} aria-describedby={problem ? 'beta-email-error beta-email-hint beta-email-use' : 'beta-email-hint beta-email-use'}
       onChange={() => { if (status !== 'idle' && status !== 'sending') { setStatus('idle'); setProblem(null) } }}
     />
     {problem && <p className="enroll-error" id="beta-email-error">{problems[problem]}</p>}
     <p id="beta-email-use" className="enroll-use">We’ll use your email to contact you about the tunga Android beta. <a href={privacyHref}>How we handle it</a></p>
     <button className="button" type="submit" aria-disabled={status === 'sending' || undefined}>
-      {status === 'sending' ? <>Joining…<span className="enroll-spinner" aria-hidden="true" /></> : <>Join the Android beta<Icon /></>}
+      {status === 'sending' ? <>Registering…<span className="enroll-spinner" aria-hidden="true" /></> : <>Get early access<Icon /></>}
     </button>
-    <p role="status" className={message ? 'enroll-message is-error' : 'enroll-message'}>{status === 'sending' ? 'Joining the beta…' : message}</p>
+    <p role="status" className={message ? 'enroll-message is-error' : 'enroll-message'}>{status === 'sending' ? 'Registering your email…' : message}</p>
   </form>
 }
 

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
-import BetaForm from '../BetaForm'
 import { privacyPolicyPath } from '../PrivacyPolicy'
+import Enrollment from './Enrollment'
 import { pillars } from '../pillars'
 import ToSpendLedger from '../ToSpendLedger'
 import { Icon, screenImage, Wordmark } from '../ui'
@@ -61,7 +61,7 @@ function Hero() {
         <p className="bx-hero-sub">Managing it shouldn’t get in the way of living it.</p>
         <p className="bx-hero-text">From everyday payments to the plans you’re working towards, tunga helps you understand your money and make financial decisions with greater confidence.</p>
         <div className="hero-actions">
-          <a className="button" href="#join">Join the beta<Icon /></a>
+          <a className="button" href="#join">Get early access<Icon /></a>
           <a className="text-link" href="#story">Discover the difference <Icon name="down" /></a>
         </div>
       </div>
@@ -269,7 +269,7 @@ function Privacy() {
         <ul className="checks">{privacyPoints.map(point => <li key={point}><Icon name="check" />{point}</li>)}</ul>
         <p className="bx-privacy-net">The app uses the internet for a few things, such as exchange rates and updates, without sending your financial data.</p>
         <a className="text-link" href={privacyPolicyPath}>Read the app privacy policy <Icon name="diagonal" /></a>
-        <p className="bx-privacy-aside">Joining the beta is separate from using the app: the form on this page sends us your email address. <a href="#beta-privacy">How we handle it</a></p>
+        <p className="bx-privacy-aside">Joining the beta is separate from using the app: the form on this page sends us your email address, and the next steps use your Google account on Google’s services. <a href="#beta-privacy">How enrollment handles your data</a></p>
       </div>
     </div>
   </section>
@@ -285,25 +285,6 @@ function Invitation() {
         <p className="lede">Join the tunga beta and experience a more connected way to understand, plan and manage your money. Your feedback will help shape what comes next.</p>
         <p>We’re building tunga for the way people live, spend and manage money in Rwanda. Here’s what joining involves.</p>
         <ol className="expect" data-reveal>{expectations.map(([title, text], index) => <li key={title}><span aria-hidden="true">0{index + 1}</span><h3>{title}</h3><p>{text}</p></li>)}</ol>
-      </div>
-    </div>
-  </section>
-}
-
-function Enroll() {
-  return <section className="bx-enroll" id="join" aria-labelledby="join-title">
-    <div className="wrap bx-enroll-grid">
-      <div className="bx-enroll-copy">
-        <h2 id="join-title">Your next chapter starts here.</h2>
-        <p className="lede">Join the tunga Android beta.</p>
-      </div>
-      <BetaForm privacyHref="#beta-privacy" />
-      <div className="bx-notice" id="beta-privacy">
-        <h3>How we handle your email</h3>
-        <p>When you join, we receive the email address you enter and, if you arrived through a link that says where it was shared (such as WhatsApp), that source. The form is processed and stored by Netlify, which hosts this website, and may include technical details such as your IP address.</p>
-        <p>We’ll use your email to contact you about the tunga Android beta, including your invitation or access instructions.</p>
-        <p>This browser also keeps a one-way code made from your email, not the address itself, so it can tell you if you’ve already joined.</p>
-        <p>To have your email removed, write to <a href="mailto:info@corecrest.tech">info@corecrest.tech</a>. The <a href={privacyPolicyPath}>app privacy policy</a> covers the tunga app itself.</p>
       </div>
     </div>
   </section>
@@ -328,7 +309,7 @@ function Closing() {
       <p className="bx-close-sub">Make room for what matters.</p>
       <WordmarkDraw className="is-light" />
       <p className="bx-sign">Made for money. Built for life.</p>
-      <a className="button button-lime" href="#join">Join the beta<Icon /></a>
+      <a className="button button-lime" href="#join">Get early access<Icon /></a>
     </div>
   </section>
 }
@@ -343,7 +324,7 @@ export default function BetaPage() {
         <a href="/" aria-label="tunga home"><Wordmark /></a>
         <nav className="bx-nav" aria-label="Beta page">
           <a href="/" className="bx-nav-link">Explore tunga</a>
-          <a href="#join" className="button bx-nav-cta">Join the beta</a>
+          <a href="#join" className="button bx-nav-cta">Get early access</a>
         </nav>
       </div>
     </header>
@@ -355,7 +336,7 @@ export default function BetaPage() {
       <Chapters />
       <Privacy />
       <Invitation />
-      <Enroll />
+      <Enrollment />
       <Faq />
       <Closing />
     </main>
@@ -365,10 +346,10 @@ export default function BetaPage() {
       <div className="footer-links">
         <a href="/">tunga home</a>
         <a href={privacyPolicyPath}>App privacy policy</a>
-        <a href="#beta-privacy">Beta signup privacy</a>
+        <a href="#beta-privacy">Beta enrollment privacy</a>
         <a href="#top">Back to top ↑</a>
       </div>
     </div></footer>
-    <a className="bx-dock button" href="#join" data-visible="false" inert>Join the beta<Icon /></a>
+    <a className="bx-dock button" href="#join" data-visible="false" inert>Get early access<Icon /></a>
   </>
 }
