@@ -6,6 +6,7 @@ import { after, before, describe, test } from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 import { launch } from '../scripts/chrome.mjs'
 import { serve } from '../scripts/serve.mjs'
+import { encodeSubmission } from '../src/enrollment.ts'
 
 let chrome, server
 
@@ -17,6 +18,28 @@ after(async () => {
   await chrome?.close()
   await server?.close()
 })
+
+/** Opens a page whose form posts are answered by the test. */
+async function openWithBackend(path, options = {}) {
+  const page = await chrome.newPage(options)
+  const backend = { mode: 200, hold: false, posts: [], held: [] }
+  await page.call('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] })
+  page.on('Fetch.requestPaused', ({ requestId, request }) => {
+    if (request.method !== 'POST') return page.call('Fetch.continueRequest', { requestId }).catch(() => {})
+    backend.posts.push(request.postData ?? '')
+    const respond = () => backend.mode === 'offline'
+      ? page.call('Fetch.failRequest', { requestId, errorReason: 'InternetDisconnected' })
+      : page.call('Fetch.fulfillRequest', { requestId, responseCode: backend.mode, body: '' })
+    backend.hold ? backend.held.push(respond) : respond()
+  })
+  await page.goto(server.url + path)
+  return { page, backend }
+}
+
+/** Whether step n is the open one. */
+const step = n => `document.querySelector('#join li[data-step="${n}"]')?.getAttribute('aria-current') === 'step'`
+
+const reopen = n => `document.querySelector('#join li[data-step="${n}"] .enroll-reopen').click()`
 
 /** Records tunga's analytics events, and keeps links to Google from opening, in this page load. */
 const watchEvents = `(() => {
@@ -35,6 +58,12 @@ const urls = {
 }
 
 const text = selector => `document.querySelector(${JSON.stringify(selector)})?.textContent.trim()`
+
+async function fillAndSubmit(page, value) {
+  await page.evaluate(`(() => { const input = document.querySelector('#beta-email'); input.focus(); input.select() })()`)
+  await page.call('Input.insertText', { text: value })
+  await page.evaluate(`document.querySelector('.beta-form button[type=submit]').click()`)
+}
 
 describe('search and share metadata', () => {
   const site = 'https://tunga\\.corecrest\\.tech'
@@ -74,19 +103,18 @@ describe('search and share metadata', () => {
 })
 
 describe('beta page', () => {
-  test('is prerendered with its content and metadata, and no email form', async () => {
+  test('is prerendered with its content, form and metadata', async () => {
     const html = await readFile(new URL('../dist/beta/index.html', import.meta.url), 'utf8')
     assert.match(html, /<title>Join the tunga Beta — Made for Money\. Built for Life\.<\/title>/)
     assert.match(html, /<link rel="canonical" href="https:\/\/tunga\.corecrest\.tech\/beta\/">/)
     assert.match(html, /property="og:image" content="https:\/\/tunga\.corecrest\.tech\/beta-social\.png"/)
-    for (const copy of ['Life is more', 'It’s the 23rd of the month.', 'But what can you confidently do with it?', 'Your money. Your business.', 'Help shape a better way to manage money.', 'Be among the first.', 'Get early access to tunga in two simple steps.', 'Join the beta testers', 'Get tunga', 'Already a beta tester?', 'Download or update tunga', 'Free early access. No waiting list.', 'Having trouble installing tunga?', 'How can I provide feedback?', 'Made for money. Built for life.'])
+    for (const copy of ['Life is more', 'It’s the 23rd of the month.', 'But what can you confidently do with it?', 'Your money. Your business.', 'Help shape a better way to manage money.', 'Be among the first.', 'Get early access to tunga in three simple steps.', 'Register', 'Join the beta testers', 'Get tunga', 'Your Google Play email', 'Get early access', 'Already a beta tester?', 'Download or update tunga', 'Free early access. No waiting list.', 'Having trouble installing tunga?', 'How can I provide feedback?', 'Made for money. Built for life.'])
       assert.ok(html.includes(copy), `prerendered HTML contains “${copy}”`)
-    for (const stale of ['on the list', 'waiting list for', 'places open', 'instant access', 'invitation or access instructions', 'when we invite you', 'Join the Android beta', 'Join the community', 'Register with', 'Google Play email', 'Your next chapter starts here.', 'Step 1 of', 'approval'])
+    for (const stale of ['on the list', 'waiting list for', 'places open', 'instant access', 'invitation or access instructions', 'when we invite you', 'Join the Android beta', 'Join the community', 'Your next chapter starts here.', 'two simple steps', 'approval'])
       assert.ok(!html.includes(stale), `no outdated wording: “${stale}”`)
-    for (const file of ['beta/index.html', 'index.html']) {
-      const page = await readFile(new URL(`../dist/${file}`, import.meta.url), 'utf8')
-      assert.ok(!/<form|type="email"|beta-signups|data-netlify/.test(page), `${file} has no signup form`)
-    }
+    const form = html.match(/<form [^>]*>/)?.[0] ?? ''
+    for (const attribute of ['name="beta-signups"', 'method="POST"', 'data-netlify="true"', 'netlify-honeypot="bot-field"']) assert.ok(form.includes(attribute), attribute)
+    assert.match(html, /name="form-name" value="beta-signups"/)
   })
 
   test('renders with sound structure and no errors', async () => {
@@ -100,10 +128,11 @@ describe('beta page', () => {
         lang: document.documentElement.lang, h1: document.querySelectorAll('h1').length, firstHeading: headings[0], skips, unnamed,
         imagesWithoutAlt: [...document.images].filter(img => !img.hasAttribute('alt')).length,
         landmarks: ['header', 'main', 'footer'].every(tag => document.querySelector(tag)),
+        label: document.querySelector('label[for=beta-email]')?.textContent,
         ids: [...document.querySelectorAll('[id]')].map(el => el.id).filter((id, i, all) => all.indexOf(id) !== i),
       }
     })()`)
-    assert.deepEqual(report, { lang: 'en', h1: 1, firstHeading: 1, skips: 0, unnamed: 0, imagesWithoutAlt: 0, landmarks: true, ids: [] })
+    assert.deepEqual(report, { lang: 'en', h1: 1, firstHeading: 1, skips: 0, unnamed: 0, imagesWithoutAlt: 0, landmarks: true, label: 'Your Google Play email', ids: [] })
     assert.deepEqual(page.errors, [])
     await page.close()
   })
@@ -134,62 +163,176 @@ describe('beta page', () => {
   })
 })
 
-describe('enrollment', () => {
-  test('shows both steps in order, with the existing-tester link, opening Google in new tabs', async () => {
-    const page = await chrome.newPage()
-    await page.goto(`${server.url}/beta/#join`)
-    const report = await page.evaluate(`(() => {
-      const steps = [...document.querySelectorAll('#join .enroll-steps > li')]
-      const link = (root, text) => { const a = [...root.querySelectorAll('a')].find(a => a.textContent.includes(text)); return { href: a.getAttribute('href'), target: a.target, rel: a.rel } }
-      return {
-        heading: document.querySelector('#join h2').textContent,
-        steps: steps.map(li => [li.querySelector('.enroll-num').textContent, li.querySelector('h3').textContent]),
-        join: link(steps[0], 'Join the beta testers'),
-        optIn: link(steps[1], 'Get tunga'),
-        download: link(document.querySelector('.enroll-existing'), 'Download or update tunga'),
-        primary: document.querySelector('.enroll-steps .enroll-primary').textContent,
-        inputs: document.querySelectorAll('input, form').length,
-        primaryCopy: [...document.querySelectorAll('.bx-enroll-copy, .enroll-steps, .enroll-existing')].map(el => el.textContent).join(' '),
-      }
-    })()`)
-    assert.equal(report.heading, 'Be among the first.')
-    assert.deepEqual(report.steps, [['01', 'Join the beta testers'], ['02', 'Get tunga']])
-    assert.deepEqual(report.join, { href: urls.join, target: '_blank', rel: 'noopener noreferrer' })
-    assert.deepEqual(report.optIn, { href: urls.optIn, target: '_blank', rel: 'noopener noreferrer' })
-    assert.deepEqual(report.download, { href: urls.play, target: '_blank', rel: 'noopener noreferrer' })
-    assert.equal(report.primary, 'Get tunga (opens in a new tab)')
-    assert.equal(report.inputs, 0, 'no email to submit')
-    assert.ok(!/Google Group/i.test(report.primaryCopy), 'the main copy doesn’t name Google Groups')
-    assert.match(report.primaryCopy, /same Google account/)
+describe('enrollment form', () => {
+  test('shows validation errors without sending', async () => {
+    const { page, backend } = await openWithBackend('/beta/')
+    await page.evaluate(`document.querySelector('.beta-form button[type=submit]').click()`)
+    await page.waitFor(`!!document.querySelector('#beta-email-error')`)
+    assert.equal(await page.evaluate(text('#beta-email-error')), 'Enter your email address.')
+    assert.equal(await page.evaluate(`document.querySelector('#beta-email').getAttribute('aria-invalid')`), 'true')
+    assert.equal(await page.evaluate(`document.activeElement.id`), 'beta-email')
+    await fillAndSubmit(page, 'not-an-email')
+    await page.waitFor(`document.querySelector('#beta-email-error')?.textContent.includes('like name@example.com')`)
+    assert.equal(backend.posts.length, 0)
+    await page.close()
+  })
+
+  test('shows loading, sends once, and confirms only after the backend does', async () => {
+    const { page, backend } = await openWithBackend('/beta/')
+    backend.hold = true
+    await fillAndSubmit(page, '  New.Person@Example.com ')
+    await page.waitFor(`document.querySelector('.beta-form button[type=submit]').getAttribute('aria-disabled') === 'true'`)
+    assert.match(await page.evaluate(text('.beta-form button[type=submit]')), /Registering…/)
+    await page.evaluate(`document.querySelector('.beta-form button[type=submit]').click()`)
+    await delay(150)
+    assert.equal(backend.posts.length, 1, 'a second click does not send again')
+    assert.equal(await page.evaluate(step(2)), false, 'no next step before the backend answers')
+
+    await backend.held.shift()()
+    await page.waitFor(step(2))
+    assert.equal(await page.evaluate(text('.enroll-registered')), 'You’re registered.')
+    assert.match(await page.evaluate(`document.activeElement.textContent`), /^Join the beta testers, step 2 of 3, current$/)
+    const body = new URLSearchParams(backend.posts[0])
+    assert.equal(body.get('form-name'), 'beta-signups')
+    assert.equal(body.get('email'), 'new.person@example.com')
+    assert.equal(body.get('bot-field'), '')
+    assert.equal(body.get('ref'), '', 'no ref without a shared link')
+
+    // The same address again, from this browser, is recognised without a new submission.
+    await page.goto(`${server.url}/beta/`)
+    await page.waitFor(step(2))
+    await page.evaluate(watchEvents)
+    await page.evaluate(reopen(1))
+    await page.waitFor(step(1))
+    await fillAndSubmit(page, 'new.person@example.com')
+    await page.waitFor(step(2))
+    assert.equal(await page.evaluate(text('.enroll-registered')), 'This email is already registered on this device.')
+    assert.equal(backend.posts.length, 1)
+    assert.deepEqual(await page.evaluate('__events'), [], 'a repeat isn’t counted as a new registration')
+    await page.close()
+  })
+
+  for (const [mode, message] of [[500, 'Something went wrong on our side'], [429, 'Too many attempts'], ['offline', 'Check your connection']]) {
+    test(`explains a failure (${mode}) and keeps the email`, async () => {
+      const { page, backend } = await openWithBackend('/beta/')
+      backend.mode = mode
+      await fillAndSubmit(page, `failure-${mode}@example.com`)
+      await page.waitFor(`document.querySelector('.enroll-message')?.textContent.includes(${JSON.stringify(message)})`)
+      assert.equal(await page.evaluate(`document.querySelector('#beta-email').value`), `failure-${mode}@example.com`)
+      assert.equal(await page.evaluate(step(2)), false)
+      assert.equal(await page.evaluate(`document.querySelector('.beta-form button[type=submit]').hasAttribute('aria-disabled')`), false)
+      await page.close()
+    })
+  }
+
+  test('says where a shared link came from, after moving from the homepage', async () => {
+    const { page, backend } = await openWithBackend('/?ref=WhatsApp%20Status')
+    assert.equal(await page.evaluate(`location.pathname + location.search`), '/', 'ref is taken out of the address bar')
+    await page.goto(`${server.url}/beta/`)
+    await fillAndSubmit(page, 'shared@example.com')
+    await page.waitFor(step(2))
+    assert.equal(new URLSearchParams(backend.posts[0]).get('ref'), 'whatsappstatus')
+    await page.close()
+  })
+
+  test('matches the Netlify form registered in the static HTML', async () => {
+    // What Netlify parses at deploy: every beta-signups form in the built pages.
+    const sent = [...new URLSearchParams(encodeSubmission('a@b.co')).keys()].sort()
+    for (const file of ['index.html', 'beta/index.html']) {
+      const html = await readFile(new URL(`../dist/${file}`, import.meta.url), 'utf8')
+      const forms = html.match(/<form [^>]*name="beta-signups"[^>]*>[\s\S]*?<\/form>/g) ?? []
+      assert.equal(forms.length, 1, `${file} has one beta-signups form`)
+      const [form] = forms
+      for (const attribute of ['data-netlify="true"', 'netlify-honeypot="bot-field"', 'method="POST"']) assert.ok(form.includes(attribute), `${file}: ${attribute}`)
+      assert.match(form, /name="form-name" value="beta-signups"/)
+      const fields = [...new Set([...form.matchAll(/<input [^>]*name="([^"]+)"/g)].map(match => match[1]))].sort()
+      assert.deepEqual(fields, sent, `${file} declares exactly the fields the script sends`)
+    }
+  })
+
+  test('posts to the site root, where the homepage registers the form', async () => {
+    const { page, backend } = await openWithBackend('/beta/')
+    const urls = []
+    page.on('Network.requestWillBeSent', ({ request }) => { if (request.method === 'POST') urls.push(new URL(request.url).pathname) })
+    await page.call('Network.enable')
+    await fillAndSubmit(page, 'root@example.com')
+    await page.waitFor(step(2))
+    assert.deepEqual(urls, ['/'])
+    assert.equal(backend.posts.length, 1)
+    await page.close()
+  })
+})
+
+describe('enrollment steps', () => {
+  test('goes through all three steps with progress, survives a reload and reopens a step', async () => {
+    const { page, backend } = await openWithBackend('/beta/?ref=TikTok')
+    const outside = []
+    page.on('Network.requestWillBeSent', ({ request }) => { if (!request.url.startsWith(server.url) && !request.url.startsWith('data:')) outside.push(request.url) })
+    await page.call('Network.enable')
+    await page.evaluate(watchEvents)
+    const states = `[...document.querySelectorAll('#join li[data-step]')].map(li => li.dataset.state).join()`
+    assert.equal(await page.evaluate(states), 'current,ahead,ahead')
+    assert.equal(await page.evaluate(`document.querySelectorAll('#join .enroll-steps a[target=_blank]').length`), 0, 'later steps stay closed')
+
+    await fillAndSubmit(page, 'Steps.Person@Example.com')
+    await page.waitFor(step(2))
+    assert.equal(await page.evaluate(states), 'done,current,ahead')
+    const link = text => `(() => { const a = [...document.querySelectorAll('#join a')].find(a => a.textContent.includes(${JSON.stringify(text)})); return { href: a.getAttribute('href'), target: a.target, rel: a.rel } })()`
+    assert.deepEqual(await page.evaluate(link('Join the beta testers')), { href: urls.join, target: '_blank', rel: 'noopener noreferrer' })
+    await page.evaluate(clickText('Join the beta testers'))
+    assert.equal(await page.evaluate(step(3)), false, 'opening the group doesn’t move on by itself')
+    await page.evaluate(clickText('I’ve joined the beta testers'))
+    await page.waitFor(step(3))
+    assert.equal(await page.evaluate(states), 'done,done,current')
+    assert.match(await page.evaluate(`document.activeElement.textContent`), /^Get tunga, step 3 of 3, current$/)
+    assert.deepEqual(await page.evaluate(link('Get tunga')), { href: urls.optIn, target: '_blank', rel: 'noopener noreferrer' })
+    await page.evaluate(clickText('Get tunga'))
+    await page.evaluate(clickText('Download or update tunga'))
+    await page.evaluate(clickText('Having trouble installing tunga?'))
+
+    assert.deepEqual(await page.evaluate('__events'), ['beta_registration_completed', 'beta_join_clicked', 'beta_optin_clicked', 'beta_download_clicked', 'beta_troubleshooting_opened'].map(name => ({ name, props: { ref: 'tiktok' } })))
+    assert.ok(!JSON.stringify(await page.evaluate('__events')).includes('@'), 'no email in events')
+    assert.equal(new URLSearchParams(backend.posts[0]).get('ref'), 'tiktok')
+    assert.equal(new URLSearchParams(backend.posts[0]).get('email'), 'steps.person@example.com')
+
+    // A reload reopens the same step; finished steps can be reopened.
+    await page.goto(`${server.url}/beta/`)
+    await page.waitFor(step(3))
+    assert.equal(await page.evaluate(states), 'done,done,current')
+    await page.evaluate(reopen(2))
+    await page.waitFor(step(2))
+    assert.equal(await page.evaluate(states), 'done,current,reached')
+    const saved = await page.evaluate(`JSON.stringify(localStorage)`)
+    assert.ok(!saved.includes('@') && !saved.toLowerCase().includes('steps.person'), 'no email kept in the browser')
+    assert.deepEqual(JSON.parse(await page.evaluate(`localStorage.getItem('tunga-beta-journey')`)), { step: 2, reached: 3 })
+    assert.equal(backend.posts.length, 1)
+    assert.deepEqual(outside, [], 'nothing is sent outside while no analytics site is configured')
     assert.deepEqual(page.errors, [])
     await page.close()
   })
 
-  test('counts clicks and help opens with the share source, sending nothing outside', async () => {
-    const page = await chrome.newPage()
-    const outside = []
-    page.on('Network.requestWillBeSent', ({ request }) => { if (!request.url.startsWith(server.url) && !request.url.startsWith('data:')) outside.push(request.url) })
-    await page.call('Network.enable')
-    await page.goto(`${server.url}/beta/?ref=TikTok`)
-    assert.equal(await page.evaluate(`location.search`), '', 'ref is taken out of the address bar')
-    await page.evaluate(watchEvents)
-    for (const label of ['Join the beta testers', 'Get tunga', 'Download or update tunga', 'Having trouble installing tunga?']) await page.evaluate(clickText(label))
-    await page.waitFor(`document.querySelector('.enroll-help').open`)
-    const events = await page.evaluate('__events')
-    assert.deepEqual(events, ['beta_join_clicked', 'beta_optin_clicked', 'beta_download_clicked', 'beta_troubleshooting_opened'].map(name => ({ name, props: { ref: 'tiktok' } })))
-    assert.equal(await page.evaluate(`location.pathname`), '/beta/', 'the page stays open')
-    assert.deepEqual(outside, [], 'nothing is sent while no analytics site is configured')
-    assert.equal(await page.evaluate(`document.getElementById('beta-privacy').textContent.includes('Plausible')`), false)
+  test('someone who registered before can continue to step 02 without sending anything', async () => {
+    const { page, backend } = await openWithBackend('/beta/')
+    await page.evaluate(clickText('Already registered? Continue to step 02'))
+    await page.waitFor(step(2))
+    assert.equal(await page.evaluate(`!!document.querySelector('.enroll-registered')`), false, 'no claim of registration')
+    assert.equal(backend.posts.length, 0)
     await page.close()
   })
 
-  test('keeps a share source from the homepage through to /beta/', async () => {
+  test('the existing-tester link and the section copy', async () => {
     const page = await chrome.newPage()
     await page.goto(`${server.url}/?ref=reddit`)
     await page.goto(`${server.url}/beta/`)
     await page.evaluate(watchEvents)
-    await page.evaluate(clickText('Join the beta testers'))
-    assert.deepEqual(await page.evaluate('__events'), [{ name: 'beta_join_clicked', props: { ref: 'reddit' } }])
+    const download = await page.evaluate(`(() => { const a = document.querySelector('.enroll-existing a'); return { href: a.getAttribute('href'), target: a.target, rel: a.rel } })()`)
+    assert.deepEqual(download, { href: urls.play, target: '_blank', rel: 'noopener noreferrer' })
+    await page.evaluate(clickText('Download or update tunga'))
+    assert.deepEqual(await page.evaluate('__events'), [{ name: 'beta_download_clicked', props: { ref: 'reddit' } }], 'the share source carries over from the homepage')
+    const copy = await page.evaluate(`[...document.querySelectorAll('.bx-enroll-copy, .enroll-steps, .enroll-existing')].map(el => el.textContent).join(' ')`)
+    assert.ok(!/Google Group/i.test(copy), 'the main copy doesn’t name Google Groups')
+    assert.match(copy, /same Google account/)
+    assert.equal(await page.evaluate(`document.getElementById('beta-privacy').textContent.includes('Plausible')`), false)
     await page.close()
   })
 
@@ -217,12 +360,18 @@ describe('enrollment', () => {
   })
 
   for (const width of [320, 390, 768]) {
-    test(`both steps and their buttons fit at ${width}px`, async () => {
+    test(`each step and its buttons fit at ${width}px`, async () => {
       const page = await chrome.newPage({ width, height: 860, mobile: width < 700 })
       await page.goto(`${server.url}/beta/`)
-      await page.evaluate(`document.getElementById('join').scrollIntoView({behavior:'instant'})`)
-      const outside = await page.evaluate(`[...document.querySelectorAll('#join a, #join summary')].filter(el => { const r = el.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.height < 44 && el.matches('.button, summary') }).map(el => el.textContent)`)
-      assert.deepEqual(outside, [])
+      for (const n of [1, 2, 3]) {
+        await page.evaluate(`localStorage.setItem('tunga-beta-journey', JSON.stringify({ step: ${n}, reached: 3 }))`)
+        await page.goto(`${server.url}/beta/?view=${n}`)
+        await page.waitFor(step(n))
+        await page.evaluate(`document.getElementById('join').scrollIntoView({behavior:'instant'})`)
+        const outside = await page.evaluate(`[...document.querySelectorAll('#join .button, #join button, #join summary, #join .text-link')].filter(el => { const r = el.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.height < 44 }).map(el => el.textContent)`)
+        assert.deepEqual(outside, [], `step ${n}`)
+        assert.equal(await page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth'), 0, `step ${n}`)
+      }
       await page.close()
     })
   }
@@ -307,10 +456,11 @@ describe('existing website', () => {
       sections: ['problem', 'features', 'to-spend', 'screens', 'privacy', 'faq', 'mission', 'beta'].every(id => document.getElementById(id)),
       nav: [...document.querySelectorAll('#main-nav a')].find(a => a.textContent === 'Join the beta')?.getAttribute('href'),
       button: document.querySelector('#beta a.beta-cta')?.getAttribute('href'),
-      forms: document.querySelectorAll('form').length,
+      visibleForms: [...document.querySelectorAll('form')].filter(form => form.offsetParent).length,
+      definition: document.querySelector('#beta form[name=beta-signups]')?.hidden,
       gallery: document.querySelectorAll('.gallery-card').length,
     })`)
-    assert.deepEqual(result, { sections: true, nav: '/beta/', button: '/beta/', forms: 0, gallery: 13 })
+    assert.deepEqual(result, { sections: true, nav: '/beta/', button: '/beta/', visibleForms: 0, definition: true, gallery: 13 })
     assert.equal(await page.evaluate(text('h1')), 'Your money. Your life. Your control.')
     assert.equal(await page.evaluate(text('#closing-title')), 'Made for money. Built for life.')
     assert.equal(await page.evaluate(`document.querySelector('.hero-actions .button').getAttribute('href')`), '/beta/')

@@ -2,6 +2,7 @@ import { CSPProvider } from '@base-ui/react/csp-provider'
 import { Menu } from '@base-ui/react/menu'
 import { useEffect, useRef, useState } from 'react'
 import About from './About'
+import { BetaFormDefinition } from './BetaForm'
 import { privacyPoints, questions, screenById, screens, type Screen } from './content'
 import { balances, commitments, formatRwf, ledger, progressExamples, recordedExamples, toSpendNotes } from './money'
 import { pagePaths, type Page } from './pages'
@@ -333,7 +334,7 @@ function Privacy() {
         <ul className="privacy-points">{privacyPoints.map(point => <li key={point}><Icon name="check" />{point}</li>)}</ul>
         <p className="privacy-net">A few features use the internet, such as exchange rates and app updates. The privacy policy lists exactly what leaves your phone.</p>
         <a className="text-link" href={privacyPolicyPath}>Read the privacy policy <Icon name="diagonal" /></a>
-        <p className="privacy-aside">Joining the beta is separate from using the app: it happens on Google Play with your Google account, and this site doesn’t ask for your email. <a href={`${betaPath}#beta-privacy`}>How enrollment works</a></p>
+        <p className="privacy-aside">Joining the beta is separate from using the app: the signup form sends us your email address, and the next steps use your Google account on Google Play. <a href={`${betaPath}#beta-privacy`}>How enrollment works</a></p>
       </div>
     </div>
   </section>
@@ -360,6 +361,7 @@ function Closing() {
         {!download && <p className="closing-note">tunga is in beta on Android. Join the beta to try it now, and help shape what comes next.</p>}
       </div>
       <a className="button beta-cta" href={primary.href}>{primary.label}<Icon name={primary.icon} /></a>
+      <BetaFormDefinition />
     </div>
   </section>
 }

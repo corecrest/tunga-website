@@ -5,11 +5,13 @@
 //
 // What's sent: the event name, the page address without its query or hash,
 // and short labels: the share source from ?ref=. Never an email address or
-// anything about money. A click is only a click: Google Groups knows who
-// joined, and Google Play Console knows who opted in and installed.
+// anything about money. beta_registration_completed means Netlify confirmed a
+// new registration. A click is only a click: Google Groups knows who joined,
+// and Google Play Console knows who opted in and installed.
 import { storedRef } from './referral'
 
 export type BetaEvent =
+  | 'beta_registration_completed'
   | 'beta_join_clicked'
   | 'beta_optin_clicked'
   | 'beta_download_clicked'

@@ -293,7 +293,22 @@ body:has(dialog[open]) {overflow:hidden}
 .page-actions {margin-top:36px}
 .beta-cta {justify-self:end;min-height:clamp(72px,8vw,96px);padding:16px clamp(28px,3vw,40px) 16px clamp(32px,3.4vw,48px);gap:clamp(16px,2vw,28px);font:700 clamp(1.35rem,2.6vw,2.1rem)/1.1 Space,"Space Fallback",sans-serif;letter-spacing:-.025em}
 .beta-cta svg {width:clamp(26px,2.6vw,36px);height:clamp(26px,2.6vw,36px)}
+.beta-form {background:var(--paper);border:1px solid var(--ink);box-shadow:5px 6px 0 var(--forest);padding:clamp(15px,3vw,27px);display:grid;gap:9px;justify-items:start}
+.beta-form label {font-weight:700}
+.beta-form input {width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--ink);border-radius:5px;background:var(--cream);color:var(--ink);font:inherit;font-size:max(16px,1rem)}
+.beta-form input::placeholder {color:#6f7a70}
+.beta-form input[aria-invalid="true"] {border-color:var(--error);box-shadow:inset 0 0 0 1px var(--error)}
+.beta-form p {font-size:.875rem;color:var(--muted)}
+.beta-form .enroll-use a {color:var(--green);font-weight:600}
+.beta-form .enroll-error {color:var(--error);font-weight:600;margin-top:-3px}
+.beta-form .enroll-message:empty {display:none}
+.beta-form .enroll-message.is-error {color:var(--error);font-weight:600}
+.beta-form .button {border:0;margin-top:5px;text-align:left;font:inherit;font-weight:650}
+.beta-form .button[aria-disabled] {cursor:progress;background:var(--muted);transform:none}
+.enroll-spinner {width:18px;height:18px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:enroll-spin 700ms linear infinite}
+@keyframes enroll-spin {to{transform:rotate(1turn)}}
 .text-link {background:none;border:0;padding:0;cursor:pointer;color:inherit;text-decoration:none}
+@keyframes enroll-rise {from{opacity:0;transform:translateY(8px)}}
 @media (max-width:760px) {.closing .beta-cta {align-self:stretch;justify-content:space-between}}
 .closing {background:var(--lime);padding-block:clamp(48px,7vw,90px)}
 .closing-inner {position:relative;isolation:isolate;display:flex;justify-content:space-between;align-items:center;gap:24px}

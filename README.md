@@ -61,20 +61,22 @@ The production site is https://tunga.corecrest.tech and is hosted on Netlify. Us
 
 ## Android beta enrollment
 
-`/beta/#join` lets people join the Google Play closed test themselves, with no email form and no waiting list (`src/beta/Enrollment.tsx`). Both steps are shown together, and both use the same Google account:
+`/beta/#join` lets people join the Google Play closed test themselves, with no waiting list (`src/beta/Enrollment.tsx`). It's a vertical stepper: only the current step is open, finished steps collapse to a ticked title that can be reopened, and later steps show only their title. Progress is kept in the browser (`localStorage`, key `tunga-beta-journey`, two step numbers). Every step uses the same Google account:
 
-1. **Join the beta testers** opens the [tunga-beta-testers Google Group](https://groups.google.com/g/tunga-beta-testers). Membership is what gives tester access.
-2. **Get tunga** opens Google Play's [closed-testing opt-in](https://play.google.com/apps/testing/tech.corecrest.tunga), where people accept the invitation and install.
+1. **Register** is the `beta-signups` Netlify form (`src/BetaForm.tsx`, `src/enrollment.ts`): the Google Play email and the `?ref=` source. Netlify's confirmation opens step 02. **Already registered? Continue to step 02** skips it without sending anything.
+2. **Join the beta testers** opens the [tunga-beta-testers Google Group](https://groups.google.com/g/tunga-beta-testers). Membership is what gives tester access.
+   **I've joined the beta testers** then opens step 03; the site can't check membership, and the button says so.
+3. **Get tunga** opens Google Play's [closed-testing opt-in](https://play.google.com/apps/testing/tech.corecrest.tunga), where people accept the invitation and install.
 
 **Download or update tunga**, for existing testers, opens the [Google Play listing](https://play.google.com/store/apps/details?id=tech.corecrest.tunga). The three URLs live in `src/beta/journey.ts`, and links open in a new tab. The site can't see group membership, the opt-in or installs: Google Groups is the record of members, and Play Console of testers and installs. For self-service to work, the closed testing track in Play Console must list the group as its testers, and the group must let anyone join without approval.
 
 Inside TikTok, Instagram and similar in-app browsers, where Google sign-in can fail, a notice suggests opening the page in the phone's browser, with an Android **Open in Chrome** link and a copy button. **Having trouble installing tunga?** covers group membership, one Google account, accepting the invitation, Google's delay in recognising new members, and in-app browsers; it's the only place the copy names Google Groups, besides the privacy notice.
 
-The earlier `beta-signups` Netlify form is gone from the site. Its past submissions stay in Netlify's dashboard.
+Registrations appear in Netlify under Forms → `beta-signups`, with the `email` and `ref` fields. Netlify detects the form from the hidden copy on the homepage (`BetaFormDefinition`, posted to the site root), so keep both forms' fields identical; a test checks it.
 
 **Where visitors come from.** Add `?ref=` to a shared link, such as `https://tunga.corecrest.tech/?ref=tiktok` or `/beta/?ref=whatsapp`. The site keeps the value for that browser tab (`sessionStorage`, key `tunga-ref`) and takes it out of the address bar, so a link copied onward doesn't carry it. Values are lowercased and cut to letters, digits, `-` and `_`, up to 40 characters. The code is `src/referral.ts`. The source is attached to the enrollment events below, so it's only recorded once an analytics site is configured.
 
-**Enrollment events (optional).** The page records `beta_join_clicked`, `beta_optin_clicked`, `beta_download_clicked` and `beta_troubleshooting_opened`, each with the `ref` source (`none` without one), never an email. A click isn't a membership, an opt-in or an install. Events are sent only when `VITE_PLAUSIBLE_DOMAIN` is set at build time (for example `tunga.corecrest.tech`), to Plausible's cookieless events API at `VITE_PLAUSIBLE_HOST` (default `https://plausible.io`); add the four names as goals in Plausible. When it's set, the privacy notice on `/beta/` says so. Without it, nothing leaves the browser. The standalone Docker site's CSP allows only its own origin, so it would block these. The code is `src/track.ts`.
+**Enrollment events (optional).** The page records `beta_registration_completed` (Netlify confirmed a new registration), `beta_join_clicked`, `beta_optin_clicked`, `beta_download_clicked` and `beta_troubleshooting_opened`, each with the `ref` source (`none` without one), never an email. A click isn't a membership, an opt-in or an install. Events are sent only when `VITE_PLAUSIBLE_DOMAIN` is set at build time (for example `tunga.corecrest.tech`), to Plausible's cookieless events API at `VITE_PLAUSIBLE_HOST` (default `https://plausible.io`); add the five names as goals in Plausible. When it's set, the privacy notice on `/beta/` says so. Without it, nothing leaves the browser. The standalone Docker site's CSP allows only its own origin, so it would block these. The code is `src/track.ts`.
 
 For Netlify, use `npm run build` as the build command and `dist` as the publish directory.
 
