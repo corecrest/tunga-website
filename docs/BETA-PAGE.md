@@ -39,13 +39,11 @@ With JavaScript, the form:
 
 After registration, the journey (`src/beta/Enrollment.tsx`, state in `src/beta/journey.ts`) continues on the same card:
 
-- **Step 2, join the community:** a button opens the Google Group in a new tab; "I've joined the community" moves on. The copy says opening the page doesn't join you, and that the site can't see the Google account.
-- **Step 3, become a tester:** the same, for the Google Play testing page and "I've opted in".
-- **Step 4, install:** a welcome, the Google Play button and the feedback channel (email, or private feedback in Google Play).
-- A progress list beside the card (four columns on small screens) marks the current step with `aria-current="step"`; reached steps are buttons, and each step has a Back button. Progress survives reloads and return visits (`localStorage`, key `tunga-beta-journey`).
+- **Step 2, install:** a welcome, the Google Play button (new tab) and the feedback channel (email, or private feedback in Google Play). The site can't see whether someone installed, and doesn't claim to.
+- A progress list beside the card (two columns on small screens) marks the current step with `aria-current="step"`; reached steps are buttons, and each step has a Back button. Progress survives reloads and return visits (`localStorage`, key `tunga-beta-journey`).
 - "Registered before? Continue to step 2" lets someone on a new device carry on, without claiming they registered. "Already testing tunga?" links straight to Google Play to download or update.
-- Inside Instagram, Facebook, TikTok and similar in-app browsers, where Google sign-in can be blocked, a notice suggests opening the page in the browser, with an Android "Open in Chrome" link and a copy button that keep the `ref` source.
-- "Having trouble?" covers a different Google account, Google Play not offering tunga yet, sign-in blocked in apps, iPhone, and how to get help.
+- Inside Instagram, Facebook, TikTok and similar in-app browsers, where Google Play may not open or sign-in can be blocked, a notice suggests opening the page in the browser, with an Android "Open in Chrome" link and a copy button that keep the `ref` source.
+- "Having trouble?" covers a different Google account, Google Play not offering tunga yet, Google Play blocked inside apps, iPhone, and how to get help.
 - Each step's content rises in over 300 ms with a 60 ms stagger; with reduced motion, it appears without moving. Analytics events are described in the README.
 
 Server-side, Netlify applies its own spam filtering and the honeypot. It doesn't validate the email format or deduplicate, so the submission list can contain repeats or malformed entries from scripted posts. Clean the list before relying on it.
@@ -167,6 +165,6 @@ Set `CHROME_PATH` if Chrome isn't at a standard path.
 ## Open items
 
 - **Before launch:** submit one real signup on the deployed site and confirm it appears under Forms → `beta-signups` in Netlify.
-- **Beta distribution:** a Google Play closed test whose testers are the `tunga-beta-testers` Google Group. Confirm in Play Console that the track lists the group, and that the group lets people join without approval (or that someone approves requests promptly).
+- **Beta distribution:** a Google Play closed test. Registered Google Play emails need tester access in Play Console before Google Play offers them tunga.
 - **Data handling:** the signup notice says Netlify processes and stores submissions and *may* record technical details such as the IP address, and that removal requests go to info@corecrest.tech. Confirm both with the operator, and decide on a retention period before stating one.
 - **Fonts:** resolved. The site now loads versioned WOFF2 subsets (about 125 KB in total), preloaded and cached for a year; see the README.

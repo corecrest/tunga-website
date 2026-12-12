@@ -5,15 +5,13 @@
 //
 // What's sent: the event name, the page address without its query or hash,
 // and a few short labels: the share source from ?ref= and where a link was.
-// Never an email address or anything about money. A *_link_clicked event
-// means a link was clicked; it doesn't mean the person joined the group,
-// opted in or installed the app, which only Google can see.
+// Never an email address or anything about money. beta_download_link_clicked
+// means a link was clicked; it doesn't mean the person installed the app,
+// which only Google can see.
 import { storedRef } from './referral'
 
 export type BetaEvent =
   | 'beta_registration_completed'
-  | 'beta_group_link_clicked'
-  | 'beta_optin_link_clicked'
   | 'beta_download_link_clicked'
 
 const domain = import.meta.env.VITE_PLAUSIBLE_DOMAIN as string | undefined

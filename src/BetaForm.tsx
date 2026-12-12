@@ -75,7 +75,7 @@ export default function BetaForm({ privacyHref, onRegistered, className = '' }: 
     <input type="hidden" name={refName} defaultValue="" />
     <p hidden><label>Leave this field empty <input name={honeypotName} autoComplete="off" tabIndex={-1} /></label></p>
     <label htmlFor="beta-email">Your Google Play email</label>
-    <p id="beta-email-hint" className="enroll-hint">The Google account you use in the Play Store on your Android phone. Use the same account in every step.</p>
+    <p id="beta-email-hint" className="enroll-hint">The Google account you use in the Play Store on your Android phone. Use the same account to install tunga.</p>
     <input
       ref={input} id="beta-email" name={emailName} type="email" inputMode="email" autoComplete="email" autoCapitalize="none"
       spellCheck={false} enterKeyHint="send" maxLength={maxEmailLength} required placeholder="name@example.com"

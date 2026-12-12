@@ -277,13 +277,11 @@ button.journey-step {cursor:pointer;color:var(--ink)}
 .enroll-step h3 {font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.05;outline-offset:6px;max-width:16ch}
 .enroll-step p {color:var(--muted);max-width:46ch}
 .enroll-step strong {color:var(--ink);font-family:inherit;letter-spacing:normal}
-.enroll-step .journey-key {color:var(--ink);font-weight:600}
 .enroll-step .button {width:100%;justify-content:space-between;margin-top:4px}
 .enroll-step .beta-form {background:none;border:0;box-shadow:none;padding:0;width:100%}
 .journey-label {font:700 .75rem/1 Space,"Space Fallback",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
 .enroll-step .journey-label {color:var(--green)}
 .enroll-hint {font-size:.875rem;color:var(--muted)}
-.button-quiet {background:transparent;color:var(--forest);border:1px solid var(--forest)}
 .journey-download {min-height:64px;font-size:1.15rem}
 .enroll-step .text-link {font-size:.92rem;color:var(--green);gap:8px;min-height:44px}
 .journey-back {margin-top:4px}
@@ -342,7 +340,6 @@ button.journey-step {cursor:pointer;color:var(--ink)}
 @media (hover:hover) {
   .bx-nav-link:hover,.bx .text-link:hover {text-decoration:underline}
   button.journey-step:hover > span:last-child,.journey-help summary:hover {text-decoration:underline;text-underline-offset:.2em}
-  .button-quiet:hover {background:var(--forest);color:var(--cream)}
   .button-lime:hover {background:var(--cream);color:var(--forest)}
   .bx-faq-item summary:hover h3 {text-decoration:underline;text-underline-offset:.2em}
 }
@@ -360,7 +357,7 @@ button.journey-step {cursor:pointer;color:var(--ink)}
   .chapter.is-flip .chapter-visual {order:0}
   .bx-invite h2 {position:static}
   .bx-notice {grid-column:auto}
-  .journey-steps {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:none;border:0}
+  .journey-steps {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;border:0}
   .journey-steps li {border:0}
   .journey-step {flex-direction:column;gap:6px;min-height:0;padding:4px 2px;font-size:.72rem;line-height:1.2;text-align:center}
   .bx-real-shot {max-width:420px}

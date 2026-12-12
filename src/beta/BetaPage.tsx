@@ -269,7 +269,7 @@ function Privacy() {
         <ul className="checks">{privacyPoints.map(point => <li key={point}><Icon name="check" />{point}</li>)}</ul>
         <p className="bx-privacy-net">The app uses the internet for a few things, such as exchange rates and updates, without sending your financial data.</p>
         <a className="text-link" href={privacyPolicyPath}>Read the app privacy policy <Icon name="diagonal" /></a>
-        <p className="bx-privacy-aside">Joining the beta is separate from using the app: the form on this page sends us your email address, and the next steps use your Google account on Google’s services. <a href="#beta-privacy">How enrollment handles your data</a></p>
+        <p className="bx-privacy-aside">Joining the beta is separate from using the app: the form on this page sends us your email address, and installing tunga uses your Google account on Google Play. <a href="#beta-privacy">How enrollment handles your data</a></p>
       </div>
     </div>
   </section>

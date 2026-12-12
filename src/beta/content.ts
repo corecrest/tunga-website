@@ -21,17 +21,17 @@ export const privacyPoints = [
 
 export const expectations = [
   ['Android, in Rwanda', 'The beta is for Android phones, and tunga is built around money in Rwanda.'],
-  ['Access through Google Play', 'Register, join the tester community and opt in on Google Play, all from this page. Then install tunga from Google Play, with your Google account.'],
+  ['Access through Google Play', 'Register with your Google Play email on this page, then install tunga from Google Play with that Google account.'],
   ['A product in progress', 'tunga is still evolving, so features may change during the beta.'],
   ['A voice in what’s next', 'Tell us what works, what doesn’t and what you’d like tunga to do.'],
 ]
 
 export const faqs: [string, string][] = [
   ['What is tunga?', 'tunga is a privacy-first personal finance app for Android, made in Rwanda. It brings your MoMo, bank and cash activity into one place, helps you plan bills, budgets, savings goals and loans, estimates what you can spend, and can start supported MTN MoMo payments. It isn’t a bank or a wallet, and doesn’t hold your money.'],
-  ['Who can join the beta?', 'Anyone with an Android phone and a Google account can join, by following the four steps on this page. tunga is built around money in Rwanda: Rwandan francs, MTN MoMo and supported Bank of Kigali alerts.'],
-  ['Why do I need a Google account?', 'The beta runs as a Google Play closed test. Google Play offers tunga to members of the tunga beta testers Google Group who opt in as testers, so you join the group and opt in with the Google account you use in the Play Store.'],
+  ['Who can join the beta?', 'Anyone with an Android phone and a Google account can join, by following the two steps on this page. tunga is built around money in Rwanda: Rwandan francs, MTN MoMo and supported Bank of Kigali alerts.'],
+  ['Why do I need a Google account?', 'The beta runs as a Google Play closed test, so tunga is installed from Google Play. Register with the Google account you use in the Play Store.'],
   ['Is tunga available on iPhone?', 'Not at the moment. tunga is built for Android.'],
-  ['How soon can I start?', 'Straight away. Register, join the Google Group, opt in as a tester and install tunga from Google Play. Google Play can take a while, occasionally a few hours, to offer tunga to a new tester. If it isn’t available yet, try the link again later.'],
+  ['How soon can I start?', 'Straight away. Register on this page, then install tunga from Google Play. Google Play can take a while to offer tunga to a new tester. If it isn’t available yet, try the link again later.'],
   ['I’m already a tester. How do I update?', 'Open tunga on Google Play and choose Update, or let the Play Store update it automatically.'],
   ['Does tunga require access to my SMS?', 'No. You can record transactions yourself. Automatic recording needs permission to read payment SMS or notifications from the supported senders you choose, and you can turn it off in Android settings.'],
   ['Does tunga connect directly to my bank account?', 'No. tunga records activity from supported bank alerts and from transactions you enter. It never asks for your online banking password.'],
